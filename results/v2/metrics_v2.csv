@@ -1,0 +1,310 @@
+direction,group,move_size,metric,estimate,ci_low,ci_high,n_asset_weekends,n_weekends,too_small
+all,all assets,all sizes,hit_rate,0.5957446808510638,0.5532297292784935,0.6397036555242768,1081,73,False
+all,all assets,all sizes,always_up_rate,0.5679925994449584,0.5100177595628416,0.6266061025404472,1081,73,False
+all,all assets,all sizes,hit_minus_always_up,0.02775208140610541,-0.029963248844286684,0.08588170233950747,1081,73,False
+all,all assets,all sizes,chance_hit_rate,0.5133749971118324,0.5004028581526291,0.5328344598394581,1081,73,False
+all,all assets,all sizes,hit_minus_chance,0.08236968373923137,0.04252439852686431,0.12260482545195452,1081,73,False
+all,all assets,all sizes,slope_b,0.5087609034217707,0.23748281143494543,0.8786264553295761,1081,73,False
+all,all assets,all sizes,median_g_over_m,0.5151211424255887,0.20861080982599295,0.7789366280455442,1081,73,False
+all,all assets,under 0.5%,hit_rate,0.56,0.5146497919556171,0.6072665932683233,550,72,False
+all,all assets,under 0.5%,always_up_rate,0.5454545454545454,0.4754333655239015,0.617709126043389,550,72,False
+all,all assets,under 0.5%,hit_minus_always_up,0.014545454545454639,-0.05940831607153032,0.09026818158109771,550,72,False
+all,all assets,under 0.5%,chance_hit_rate,0.503801652892562,0.4957703039326251,0.5167707397691437,550,72,False
+all,all assets,under 0.5%,hit_minus_chance,0.056198347107438096,0.011115828431963468,0.10334743294099683,550,72,False
+all,all assets,under 0.5%,slope_b,1.3966449367557694,0.6597751992613182,2.1789245222758935,550,72,False
+all,all assets,under 0.5%,median_g_over_m,,,,550,72,False
+all,all assets,0.5% to 1%,hit_rate,0.5776892430278885,0.5038446969696969,0.6496062992125984,251,69,False
+all,all assets,0.5% to 1%,always_up_rate,0.6135458167330677,0.5319958801498128,0.688472222222222,251,69,False
+all,all assets,0.5% to 1%,hit_minus_always_up,-0.03585657370517925,-0.11766287160025303,0.04386757556541948,251,69,False
+all,all assets,0.5% to 1%,chance_hit_rate,0.5312137902572975,0.5047806496731032,0.5690873636165329,251,69,False
+all,all assets,0.5% to 1%,hit_minus_chance,0.04647545277059095,-0.018655249053897892,0.10534705626595749,251,69,False
+all,all assets,0.5% to 1%,slope_b,0.39502800286130757,0.01819826469677085,0.7667200420423109,251,69,False
+all,all assets,0.5% to 1%,median_g_over_m,0.32226194578664347,0.005252249197073501,0.8221507872666163,251,69,False
+all,all assets,1% to 2%,hit_rate,0.6907894736842105,0.5855263157894737,0.7972051597051597,152,53,False
+all,all assets,1% to 2%,always_up_rate,0.5592105263157895,0.436241610738255,0.6748466257668712,152,53,False
+all,all assets,1% to 2%,hit_minus_always_up,0.13157894736842102,-0.012660243489478308,0.2928571428571428,152,53,False
+all,all assets,1% to 2%,chance_hit_rate,0.5124653739612188,0.49027941789952156,0.5691864206905789,152,53,False
+all,all assets,1% to 2%,hit_minus_chance,0.17832409972299168,0.07452390578286791,0.28045105524196096,152,53,False
+all,all assets,1% to 2%,slope_b,0.6892991726862132,0.29814061018537386,1.1603717131241533,152,53,False
+all,all assets,1% to 2%,median_g_over_m,0.6758167549055994,0.24285615957654932,1.0220116758766216,152,53,False
+all,all assets,2% or more,hit_rate,0.671875,0.5517160812117305,0.7751569858712715,128,53,False
+all,all assets,2% or more,always_up_rate,0.5859375,0.44545454545454544,0.714307359307359,128,53,False
+all,all assets,2% or more,hit_minus_always_up,0.0859375,-0.017707087618592066,0.20438370935633712,128,53,False
+all,all assets,2% or more,chance_hit_rate,0.5416259765625,0.48269709270103545,0.6410568466611,128,53,False
+all,all assets,2% or more,hit_minus_chance,0.1302490234375,0.02602273266417936,0.22128717692008867,128,53,False
+all,all assets,2% or more,slope_b,0.46458128715728125,0.1643665918340581,0.8324877259657774,128,53,False
+all,all assets,2% or more,median_g_over_m,0.4272442392018657,0.10452148145399724,0.8266876142300944,128,53,False
+all,stocks,all sizes,hit_rate,0.5901814300960512,0.5477172864048957,0.6331932196004508,937,73,False
+all,stocks,all sizes,always_up_rate,0.5538954108858057,0.4978806739652288,0.610752688172043,937,73,False
+all,stocks,all sizes,hit_minus_always_up,0.036286019210245435,-0.02094313072824569,0.09412016626779193,937,73,False
+all,stocks,all sizes,chance_hit_rate,0.5095897463350073,0.49893336791470855,0.5265192931763396,937,73,False
+all,stocks,all sizes,hit_minus_chance,0.08059168376104386,0.04053822078511131,0.12148173721691732,937,73,False
+all,stocks,all sizes,slope_b,0.5006829696604854,0.23078905409444186,0.8666536661755377,937,73,False
+all,stocks,all sizes,median_g_over_m,0.4816103379391156,0.15550181797861096,0.7736097975283462,937,73,False
+all,stocks,under 0.5%,hit_rate,0.5562913907284768,0.5072096935853379,0.6052631578947368,453,71,False
+all,stocks,under 0.5%,always_up_rate,0.5342163355408388,0.4635877930381246,0.6042175971393317,453,71,False
+all,stocks,under 0.5%,hit_minus_always_up,0.02207505518763797,-0.0562149639174711,0.10239784852322509,453,71,False
+all,stocks,under 0.5%,chance_hit_rate,0.5013132952258428,0.49477723332968593,0.5115211802576938,453,71,False
+all,stocks,under 0.5%,hit_minus_chance,0.054978095502633995,0.006214237212741265,0.10364946222266244,453,71,False
+all,stocks,under 0.5%,slope_b,1.5937403914823238,0.7154096565463184,2.5416755253901395,453,71,False
+all,stocks,under 0.5%,median_g_over_m,,,,453,71,False
+all,stocks,0.5% to 1%,hit_rate,0.5581395348837209,0.480501443001443,0.6311161616161615,215,69,False
+all,stocks,0.5% to 1%,always_up_rate,0.5953488372093023,0.5120772946859904,0.6717275211127669,215,69,False
+all,stocks,0.5% to 1%,hit_minus_always_up,-0.037209302325581395,-0.12670923632610934,0.047624223602484445,215,69,False
+all,stocks,0.5% to 1%,chance_hit_rate,0.5261654948620876,0.5018737071845041,0.5595744062473886,215,69,False
+all,stocks,0.5% to 1%,hit_minus_chance,0.03197404002163329,-0.035411032055928715,0.09654431128063916,215,69,False
+all,stocks,0.5% to 1%,slope_b,0.36217753823682475,-0.0562371469980475,0.777562746451933,215,69,False
+all,stocks,0.5% to 1%,median_g_over_m,0.2972743653333882,-0.18543300269465252,0.8221507872666163,215,69,False
+all,stocks,1% to 2%,hit_rate,0.6805555555555556,0.5734242424242424,0.7872382308594404,144,52,False
+all,stocks,1% to 2%,always_up_rate,0.5347222222222222,0.411284138135761,0.6449380687563193,144,52,False
+all,stocks,1% to 2%,hit_minus_always_up,0.14583333333333337,0.0,0.30283268576979094,144,52,False
+all,stocks,1% to 2%,chance_hit_rate,0.5062692901234568,0.48831277083360586,0.5529788371387828,144,52,False
+all,stocks,1% to 2%,hit_minus_chance,0.1742862654320988,0.06802533400985165,0.2758820605253754,144,52,False
+all,stocks,1% to 2%,slope_b,0.6967869770065155,0.2968083345049102,1.171261887693914,144,52,False
+all,stocks,1% to 2%,median_g_over_m,0.6758167549055994,0.19327917888756171,1.2840989922443427,144,52,False
+all,stocks,2% or more,hit_rate,0.664,0.5483870967741935,0.7651531620553359,125,53,False
+all,stocks,2% or more,always_up_rate,0.576,0.44346273291925464,0.7014038355408386,125,53,False
+all,stocks,2% or more,hit_minus_always_up,0.08800000000000008,-0.018181818181818188,0.2069043181112145,125,53,False
+all,stocks,2% or more,chance_hit_rate,0.535872,0.4818090730845716,0.6278774660859933,125,53,False
+all,stocks,2% or more,hit_minus_chance,0.12812800000000002,0.023726272644028157,0.22020517255947886,125,53,False
+all,stocks,2% or more,slope_b,0.4628001447419089,0.16353971621344832,0.8321039879868009,125,53,False
+all,stocks,2% or more,median_g_over_m,0.4095403641177812,0.10452148145399724,0.7946955580226202,125,53,False
+all,etfs,all sizes,hit_rate,0.6319444444444444,0.5347222222222222,0.7222222222222222,144,72,False
+all,etfs,all sizes,always_up_rate,0.6597222222222222,0.5555555555555556,0.7569444444444444,144,72,False
+all,etfs,all sizes,hit_minus_always_up,-0.02777777777777779,-0.15277777777777773,0.09027777777777779,144,72,False
+all,etfs,all sizes,chance_hit_rate,0.548804012345679,0.5095486111111112,0.6082175925925927,144,72,False
+all,etfs,all sizes,hit_minus_chance,0.08314043209876543,-0.004639274691358042,0.16907793209876543,144,72,False
+all,etfs,all sizes,slope_b,0.7854067743917762,0.3826225354114561,1.4113935725227824,144,72,False
+all,etfs,all sizes,median_g_over_m,0.7569107072341507,0.22207463007006015,1.0153300572089612,144,72,False
+all,etfs,under 0.5%,hit_rate,0.5773195876288659,0.47572815533980584,0.6770833333333334,97,58,False
+all,etfs,under 0.5%,always_up_rate,0.5979381443298969,0.47474747474747475,0.7157894736842105,97,58,False
+all,etfs,under 0.5%,hit_minus_always_up,-0.020618556701030966,-0.15626531862745097,0.11224489795918369,97,58,False
+all,etfs,under 0.5%,chance_hit_rate,0.5252417897757466,0.4945991919420552,0.5762887894691379,97,58,False
+all,etfs,under 0.5%,hit_minus_chance,0.05207779785311928,-0.043949557605845194,0.14599366229062916,97,58,False
+all,etfs,under 0.5%,slope_b,0.5157645333625509,-0.11193598159949904,1.2301389976642736,97,58,False
+all,etfs,under 0.5%,median_g_over_m,,,,97,58,False
+all,etfs,0.5% to 1%,hit_rate,0.6944444444444444,0.5247782258064517,0.8461538461538461,36,30,False
+all,etfs,0.5% to 1%,always_up_rate,0.7222222222222222,0.5499596774193549,0.8857142857142857,36,30,False
+all,etfs,0.5% to 1%,hit_minus_always_up,-0.02777777777777779,-0.25,0.18918918918918914,36,30,False
+all,etfs,0.5% to 1%,chance_hit_rate,0.5617283950617283,0.48896213329081634,0.6800584368151935,36,30,False
+all,etfs,0.5% to 1%,hit_minus_chance,0.13271604938271608,-0.03551566162369482,0.28836103246422623,36,30,False
+all,etfs,0.5% to 1%,slope_b,0.5964875641861195,0.17827919295174058,0.9745865021698176,36,30,False
+all,etfs,0.5% to 1%,median_g_over_m,0.6682750403877129,0.11902757393023201,1.1395298132931357,36,30,False
+all,etfs,1% to 2%,hit_rate,0.875,0.5714285714285714,1.0,8,7,True
+all,etfs,1% to 2%,always_up_rate,1.0,1.0,1.0,8,7,True
+all,etfs,1% to 2%,hit_minus_always_up,-0.125,-0.4285714285714286,0.0,8,7,True
+all,etfs,1% to 2%,chance_hit_rate,0.875,0.5714285714285714,1.0,8,7,True
+all,etfs,1% to 2%,hit_minus_chance,0.0,0.0,0.0,8,7,True
+all,etfs,1% to 2%,slope_b,0.3853466082751085,0.18053115801810932,1.842901976027454,8,7,True
+all,etfs,1% to 2%,median_g_over_m,0.72672859264639,0.22207463007006015,1.0115202568430266,8,7,True
+all,etfs,2% or more,hit_rate,1.0,1.0,1.0,3,2,True
+all,etfs,2% or more,always_up_rate,1.0,1.0,1.0,3,2,True
+all,etfs,2% or more,hit_minus_always_up,0.0,0.0,0.0,3,2,True
+all,etfs,2% or more,chance_hit_rate,1.0,1.0,1.0,3,2,True
+all,etfs,2% or more,hit_minus_chance,0.0,0.0,0.0,3,2,True
+all,etfs,2% or more,slope_b,-1.1646603102352173,-1.1646603102352173,2.393356530993458,3,2,True
+all,etfs,2% or more,median_g_over_m,2.28455595662151,0.39610772083716106,2.3008975540119216,3,2,True
+up weekends,all assets,all sizes,hit_rate,0.6369230769230769,0.5681461248156875,0.7045462938095878,650,72,False
+up weekends,all assets,all sizes,always_up_rate,0.6369230769230769,0.5681461248156875,0.7045462938095878,650,72,False
+up weekends,all assets,all sizes,hit_minus_always_up,0.0,0.0,0.0,650,72,False
+up weekends,all assets,all sizes,chance_hit_rate,0.6369230769230769,0.5681461248156875,0.7045462938095878,650,72,False
+up weekends,all assets,all sizes,hit_minus_chance,0.0,0.0,0.0,650,72,False
+up weekends,all assets,all sizes,slope_b,0.423599202461254,0.05023329642513797,1.0148339718443153,650,72,False
+up weekends,all assets,all sizes,median_g_over_m,0.6388982112761289,0.22207463007006015,0.9532996984479296,650,72,False
+up weekends,all assets,under 0.5%,hit_rate,0.5973597359735974,0.513984660849986,0.6798787220729506,303,67,False
+up weekends,all assets,under 0.5%,always_up_rate,0.5973597359735974,0.513984660849986,0.6798787220729506,303,67,False
+up weekends,all assets,under 0.5%,hit_minus_always_up,0.0,0.0,0.0,303,67,False
+up weekends,all assets,under 0.5%,chance_hit_rate,0.5973597359735974,0.513984660849986,0.6798787220729506,303,67,False
+up weekends,all assets,under 0.5%,hit_minus_chance,0.0,0.0,0.0,303,67,False
+up weekends,all assets,under 0.5%,slope_b,1.1101530147279715,-0.5526587262917526,2.805946015839741,303,67,False
+up weekends,all assets,under 0.5%,median_g_over_m,,,,303,67,False
+up weekends,all assets,0.5% to 1%,hit_rate,0.65,0.5506329113924051,0.7441860465116279,160,59,False
+up weekends,all assets,0.5% to 1%,always_up_rate,0.65,0.5506329113924051,0.7441860465116279,160,59,False
+up weekends,all assets,0.5% to 1%,hit_minus_always_up,0.0,0.0,0.0,160,59,False
+up weekends,all assets,0.5% to 1%,chance_hit_rate,0.65,0.5506329113924051,0.7441860465116279,160,59,False
+up weekends,all assets,0.5% to 1%,hit_minus_chance,0.0,0.0,0.0,160,59,False
+up weekends,all assets,0.5% to 1%,slope_b,-2.3901793451640088,-4.897287837579465,0.20808257523467474,160,59,False
+up weekends,all assets,0.5% to 1%,median_g_over_m,0.7633308679425086,0.13148307127312722,1.3893893895345175,160,59,False
+up weekends,all assets,1% to 2%,hit_rate,0.7065217391304348,0.5714285714285714,0.81928698400158,92,41,False
+up weekends,all assets,1% to 2%,always_up_rate,0.7065217391304348,0.5714285714285714,0.81928698400158,92,41,False
+up weekends,all assets,1% to 2%,hit_minus_always_up,0.0,0.0,0.0,92,41,False
+up weekends,all assets,1% to 2%,chance_hit_rate,0.7065217391304348,0.5714285714285714,0.81928698400158,92,41,False
+up weekends,all assets,1% to 2%,hit_minus_chance,0.0,0.0,0.0,92,41,False
+up weekends,all assets,1% to 2%,slope_b,0.8690741517447436,-0.7109447255615656,2.6429985735037036,92,41,False
+up weekends,all assets,1% to 2%,median_g_over_m,0.7521725887651884,0.2165677149261853,1.2968635574959817,92,41,False
+up weekends,all assets,2% or more,hit_rate,0.6736842105263158,0.5280898876404494,0.7946538348946134,95,44,False
+up weekends,all assets,2% or more,always_up_rate,0.6736842105263158,0.5280898876404494,0.7946538348946134,95,44,False
+up weekends,all assets,2% or more,hit_minus_always_up,0.0,0.0,0.0,95,44,False
+up weekends,all assets,2% or more,chance_hit_rate,0.6736842105263158,0.5280898876404494,0.7946538348946134,95,44,False
+up weekends,all assets,2% or more,hit_minus_chance,0.0,0.0,0.0,95,44,False
+up weekends,all assets,2% or more,slope_b,0.30700394765514694,-0.09631564936729937,1.4355982803859104,95,44,False
+up weekends,all assets,2% or more,median_g_over_m,0.39610772083716106,0.06497719852644905,0.9562315103140585,95,44,False
+up weekends,stocks,all sizes,hit_rate,0.6223021582733813,0.5533789839334311,0.6888899491094147,556,71,False
+up weekends,stocks,all sizes,always_up_rate,0.6223021582733813,0.5533789839334311,0.6888899491094147,556,71,False
+up weekends,stocks,all sizes,hit_minus_always_up,0.0,0.0,0.0,556,71,False
+up weekends,stocks,all sizes,chance_hit_rate,0.6223021582733813,0.5533789839334311,0.6888899491094147,556,71,False
+up weekends,stocks,all sizes,hit_minus_chance,0.0,0.0,0.0,556,71,False
+up weekends,stocks,all sizes,slope_b,0.40221278372566194,0.010692100858248295,1.0001565986388599,556,71,False
+up weekends,stocks,all sizes,median_g_over_m,0.5576013411545329,0.17106770485320233,0.9625935119258857,556,71,False
+up weekends,stocks,under 0.5%,hit_rate,0.5867768595041323,0.504,0.6706349206349206,242,65,False
+up weekends,stocks,under 0.5%,always_up_rate,0.5867768595041323,0.504,0.6706349206349206,242,65,False
+up weekends,stocks,under 0.5%,hit_minus_always_up,0.0,0.0,0.0,242,65,False
+up weekends,stocks,under 0.5%,chance_hit_rate,0.5867768595041323,0.504,0.6706349206349206,242,65,False
+up weekends,stocks,under 0.5%,hit_minus_chance,0.0,0.0,0.0,242,65,False
+up weekends,stocks,under 0.5%,slope_b,1.0950405700626507,-0.7911093171454219,3.005086295422799,242,65,False
+up weekends,stocks,under 0.5%,median_g_over_m,,,,242,65,False
+up weekends,stocks,0.5% to 1%,hit_rate,0.6204379562043796,0.5153846153846153,0.7172413793103448,137,58,False
+up weekends,stocks,0.5% to 1%,always_up_rate,0.6204379562043796,0.5153846153846153,0.7172413793103448,137,58,False
+up weekends,stocks,0.5% to 1%,hit_minus_always_up,0.0,0.0,0.0,137,58,False
+up weekends,stocks,0.5% to 1%,chance_hit_rate,0.6204379562043796,0.5153846153846153,0.7172413793103448,137,58,False
+up weekends,stocks,0.5% to 1%,hit_minus_chance,0.0,0.0,0.0,137,58,False
+up weekends,stocks,0.5% to 1%,slope_b,-2.2651255327859015,-5.106111202242198,0.43599906185609966,137,58,False
+up weekends,stocks,0.5% to 1%,median_g_over_m,0.6926370445555304,0.019572684821360087,1.5634266295812675,137,58,False
+up weekends,stocks,1% to 2%,hit_rate,0.6823529411764706,0.5434782608695652,0.8000495049504944,85,40,False
+up weekends,stocks,1% to 2%,always_up_rate,0.6823529411764706,0.5434782608695652,0.8000495049504944,85,40,False
+up weekends,stocks,1% to 2%,hit_minus_always_up,0.0,0.0,0.0,85,40,False
+up weekends,stocks,1% to 2%,chance_hit_rate,0.6823529411764706,0.5434782608695652,0.8000495049504944,85,40,False
+up weekends,stocks,1% to 2%,hit_minus_chance,0.0,0.0,0.0,85,40,False
+up weekends,stocks,1% to 2%,slope_b,0.8644901871454536,-0.8868117810134841,2.662686768345728,85,40,False
+up weekends,stocks,1% to 2%,median_g_over_m,0.7115912499361404,0.12638222346525513,1.5507183410869883,85,40,False
+up weekends,stocks,2% or more,hit_rate,0.6630434782608695,0.5243757259001162,0.782608695652174,92,44,False
+up weekends,stocks,2% or more,always_up_rate,0.6630434782608695,0.5243757259001162,0.782608695652174,92,44,False
+up weekends,stocks,2% or more,hit_minus_always_up,0.0,0.0,0.0,92,44,False
+up weekends,stocks,2% or more,chance_hit_rate,0.6630434782608695,0.5243757259001162,0.782608695652174,92,44,False
+up weekends,stocks,2% or more,hit_minus_chance,0.0,0.0,0.0,92,44,False
+up weekends,stocks,2% or more,slope_b,0.32855156991767276,-0.10237799458519563,1.5508661874564955,92,44,False
+up weekends,stocks,2% or more,median_g_over_m,0.3210182937453192,0.04726969461705084,0.9236075314192214,92,44,False
+up weekends,etfs,all sizes,hit_rate,0.723404255319149,0.6067326081759503,0.8315789473684211,94,54,False
+up weekends,etfs,all sizes,always_up_rate,0.723404255319149,0.6067326081759503,0.8315789473684211,94,54,False
+up weekends,etfs,all sizes,hit_minus_always_up,0.0,0.0,0.0,94,54,False
+up weekends,etfs,all sizes,chance_hit_rate,0.723404255319149,0.6067326081759503,0.8315789473684211,94,54,False
+up weekends,etfs,all sizes,hit_minus_chance,0.0,0.0,0.0,94,54,False
+up weekends,etfs,all sizes,slope_b,0.9158620350448279,0.3821359797099795,1.9634067933311057,94,54,False
+up weekends,etfs,all sizes,median_g_over_m,0.7927539275942366,0.5445362781021315,1.114743969896889,94,54,False
+up weekends,etfs,under 0.5%,hit_rate,0.639344262295082,0.5,0.7796610169491526,61,41,False
+up weekends,etfs,under 0.5%,always_up_rate,0.639344262295082,0.5,0.7796610169491526,61,41,False
+up weekends,etfs,under 0.5%,hit_minus_always_up,0.0,0.0,0.0,61,41,False
+up weekends,etfs,under 0.5%,chance_hit_rate,0.639344262295082,0.5,0.7796610169491526,61,41,False
+up weekends,etfs,under 0.5%,hit_minus_chance,0.0,0.0,0.0,61,41,False
+up weekends,etfs,under 0.5%,slope_b,1.2869505047256398,-0.13534232987270797,3.0367220119844225,61,41,False
+up weekends,etfs,under 0.5%,median_g_over_m,,,,61,41,False
+up weekends,etfs,0.5% to 1%,hit_rate,0.8260869565217391,0.625,1.0,23,19,True
+up weekends,etfs,0.5% to 1%,always_up_rate,0.8260869565217391,0.625,1.0,23,19,True
+up weekends,etfs,0.5% to 1%,hit_minus_always_up,0.0,0.0,0.0,23,19,True
+up weekends,etfs,0.5% to 1%,chance_hit_rate,0.8260869565217391,0.625,1.0,23,19,True
+up weekends,etfs,0.5% to 1%,hit_minus_chance,0.0,0.0,0.0,23,19,True
+up weekends,etfs,0.5% to 1%,slope_b,-3.243570173461473,-5.035430796048677,-0.6666072492118689,23,19,True
+up weekends,etfs,0.5% to 1%,median_g_over_m,0.7697510286508664,0.2911754902673553,1.1521275238237854,23,19,True
+up weekends,etfs,1% to 2%,hit_rate,1.0,1.0,1.0,7,6,True
+up weekends,etfs,1% to 2%,always_up_rate,1.0,1.0,1.0,7,6,True
+up weekends,etfs,1% to 2%,hit_minus_always_up,0.0,0.0,0.0,7,6,True
+up weekends,etfs,1% to 2%,chance_hit_rate,1.0,1.0,1.0,7,6,True
+up weekends,etfs,1% to 2%,hit_minus_chance,0.0,0.0,0.0,7,6,True
+up weekends,etfs,1% to 2%,slope_b,0.858441647595964,-0.04720694521763741,2.3890004153852527,7,6,True
+up weekends,etfs,1% to 2%,median_g_over_m,0.7927539275942366,0.5074142788321484,1.0977486083169439,7,6,True
+up weekends,etfs,2% or more,hit_rate,1.0,1.0,1.0,3,2,True
+up weekends,etfs,2% or more,always_up_rate,1.0,1.0,1.0,3,2,True
+up weekends,etfs,2% or more,hit_minus_always_up,0.0,0.0,0.0,3,2,True
+up weekends,etfs,2% or more,chance_hit_rate,1.0,1.0,1.0,3,2,True
+up weekends,etfs,2% or more,hit_minus_chance,0.0,0.0,0.0,3,2,True
+up weekends,etfs,2% or more,slope_b,-1.1646603102352173,-1.1646603102352173,2.393356530993458,3,2,True
+up weekends,etfs,2% or more,median_g_over_m,2.28455595662151,0.39610772083716106,2.3008975540119216,3,2,True
+down weekends,all assets,all sizes,hit_rate,0.5348837209302325,0.46153846153846156,0.6087988713244861,430,70,False
+down weekends,all assets,all sizes,always_up_rate,0.46511627906976744,0.39120112867551393,0.5384615384615384,430,70,False
+down weekends,all assets,all sizes,hit_minus_always_up,0.06976744186046507,-0.07692307692307687,0.21759774264897205,430,70,False
+down weekends,all assets,all sizes,chance_hit_rate,0.5348837209302325,0.46153846153846156,0.6087988713244861,430,70,False
+down weekends,all assets,all sizes,hit_minus_chance,0.0,0.0,0.0,430,70,False
+down weekends,all assets,all sizes,slope_b,0.5414715089211853,0.05793372809142081,0.7426953329427444,430,70,False
+down weekends,all assets,all sizes,median_g_over_m,0.2778816722774646,-0.1816692112228202,0.6891453203550074,430,70,False
+down weekends,all assets,under 0.5%,hit_rate,0.516260162601626,0.43254927079227434,0.6013998682476943,246,68,False
+down weekends,all assets,under 0.5%,always_up_rate,0.483739837398374,0.39860013175230563,0.5674507292077255,246,68,False
+down weekends,all assets,under 0.5%,hit_minus_always_up,0.03252032520325199,-0.1349014584154513,0.2027997364953886,246,68,False
+down weekends,all assets,under 0.5%,chance_hit_rate,0.516260162601626,0.43254927079227434,0.6013998682476943,246,68,False
+down weekends,all assets,under 0.5%,hit_minus_chance,0.0,0.0,0.0,246,68,False
+down weekends,all assets,under 0.5%,slope_b,1.6954259291025677,0.5128800107148532,2.9285554642806417,246,68,False
+down weekends,all assets,under 0.5%,median_g_over_m,,,,246,68,False
+down weekends,all assets,0.5% to 1%,hit_rate,0.45054945054945056,0.34444444444444444,0.5617977528089888,91,39,False
+down weekends,all assets,0.5% to 1%,always_up_rate,0.5494505494505495,0.43820224719101125,0.6555555555555556,91,39,False
+down weekends,all assets,0.5% to 1%,hit_minus_always_up,-0.09890109890109894,-0.3111111111111111,0.12359550561797755,91,39,False
+down weekends,all assets,0.5% to 1%,chance_hit_rate,0.45054945054945056,0.34444444444444444,0.5617977528089888,91,39,False
+down weekends,all assets,0.5% to 1%,hit_minus_chance,0.0,0.0,0.0,91,39,False
+down weekends,all assets,0.5% to 1%,slope_b,1.9993735466632294,0.05670346242925145,4.003732627923994,91,39,False
+down weekends,all assets,0.5% to 1%,median_g_over_m,-0.25662049022918854,-0.557774687279907,0.35294139349026976,91,39,False
+down weekends,all assets,1% to 2%,hit_rate,0.6666666666666666,0.48075,0.8636556240369797,60,24,False
+down weekends,all assets,1% to 2%,always_up_rate,0.3333333333333333,0.13634437596302001,0.5192499999999998,60,24,False
+down weekends,all assets,1% to 2%,hit_minus_always_up,0.3333333333333333,-0.03850000000000002,0.7273112480739594,60,24,False
+down weekends,all assets,1% to 2%,chance_hit_rate,0.6666666666666666,0.48075,0.8636556240369797,60,24,False
+down weekends,all assets,1% to 2%,hit_minus_chance,0.0,0.0,0.0,60,24,False
+down weekends,all assets,1% to 2%,slope_b,-0.2004726306196296,-2.550400205261984,4.998940680799253,60,24,False
+down weekends,all assets,1% to 2%,median_g_over_m,0.5437967704730562,-0.011617684992414825,1.305734364746728,60,24,False
+down weekends,all assets,2% or more,hit_rate,0.6666666666666666,0.4444444444444444,0.8260869565217391,33,17,False
+down weekends,all assets,2% or more,always_up_rate,0.3333333333333333,0.17391304347826086,0.5555555555555556,33,17,False
+down weekends,all assets,2% or more,hit_minus_always_up,0.3333333333333333,-0.11111111111111116,0.6521739130434783,33,17,False
+down weekends,all assets,2% or more,chance_hit_rate,0.6666666666666666,0.4444444444444444,0.8260869565217391,33,17,False
+down weekends,all assets,2% or more,hit_minus_chance,0.0,0.0,0.0,33,17,False
+down weekends,all assets,2% or more,slope_b,0.9309720294455739,0.2638787644997274,2.092765163127137,33,17,False
+down weekends,all assets,2% or more,median_g_over_m,0.4622700002925247,-0.13788440967134707,0.7789366280455442,33,17,False
+down weekends,stocks,all sizes,hit_rate,0.5447368421052632,0.4760815501865943,0.6153896103896104,380,69,False
+down weekends,stocks,all sizes,always_up_rate,0.45526315789473687,0.3846103896103896,0.5239184498134057,380,69,False
+down weekends,stocks,all sizes,hit_minus_always_up,0.08947368421052632,-0.047836899626811424,0.23077922077922064,380,69,False
+down weekends,stocks,all sizes,chance_hit_rate,0.5447368421052632,0.4760815501865943,0.6153896103896104,380,69,False
+down weekends,stocks,all sizes,hit_minus_chance,0.0,0.0,0.0,380,69,False
+down weekends,stocks,all sizes,slope_b,0.5444076079235122,0.06394439917181093,0.7329764292418036,380,69,False
+down weekends,stocks,all sizes,median_g_over_m,0.3097681555600158,-0.08498043505779909,0.6891453203550074,380,69,False
+down weekends,stocks,under 0.5%,hit_rate,0.5238095238095238,0.4386673203307187,0.6074811071859767,210,67,False
+down weekends,stocks,under 0.5%,always_up_rate,0.47619047619047616,0.39251889281402313,0.5613326796692812,210,67,False
+down weekends,stocks,under 0.5%,hit_minus_always_up,0.04761904761904767,-0.12266535933856267,0.2149622143719535,210,67,False
+down weekends,stocks,under 0.5%,chance_hit_rate,0.5238095238095238,0.4386673203307187,0.6074811071859767,210,67,False
+down weekends,stocks,under 0.5%,hit_minus_chance,0.0,0.0,0.0,210,67,False
+down weekends,stocks,under 0.5%,slope_b,2.0452569370262554,0.6486620713940439,3.483540317221891,210,67,False
+down weekends,stocks,under 0.5%,median_g_over_m,,,,210,67,False
+down weekends,stocks,0.5% to 1%,hit_rate,0.44871794871794873,0.3375,0.569236111111111,78,36,False
+down weekends,stocks,0.5% to 1%,always_up_rate,0.5512820512820513,0.4307638888888889,0.6625,78,36,False
+down weekends,stocks,0.5% to 1%,hit_minus_always_up,-0.10256410256410259,-0.32499999999999996,0.13847222222222202,78,36,False
+down weekends,stocks,0.5% to 1%,chance_hit_rate,0.44871794871794873,0.3375,0.569236111111111,78,36,False
+down weekends,stocks,0.5% to 1%,hit_minus_chance,0.0,0.0,0.0,78,36,False
+down weekends,stocks,0.5% to 1%,slope_b,1.8190489345916667,-0.45982812122278033,4.212904646950329,78,36,False
+down weekends,stocks,0.5% to 1%,median_g_over_m,-0.2843130359449427,-0.7818453427577504,0.4392302967355026,78,36,False
+down weekends,stocks,1% to 2%,hit_rate,0.6779661016949152,0.4929472356527223,0.8636556240369797,59,24,False
+down weekends,stocks,1% to 2%,always_up_rate,0.3220338983050847,0.13634437596302001,0.5070527643472775,59,24,False
+down weekends,stocks,1% to 2%,hit_minus_always_up,0.3559322033898305,-0.014105528694555367,0.7273112480739594,59,24,False
+down weekends,stocks,1% to 2%,chance_hit_rate,0.6779661016949152,0.4929472356527223,0.8636556240369797,59,24,False
+down weekends,stocks,1% to 2%,hit_minus_chance,0.0,0.0,0.0,59,24,False
+down weekends,stocks,1% to 2%,slope_b,-0.16309861499839717,-2.5477259687649756,4.998940680799253,59,24,False
+down weekends,stocks,1% to 2%,median_g_over_m,0.5639452964877514,-0.06823335640712841,1.305734364746728,59,24,False
+down weekends,stocks,2% or more,hit_rate,0.6666666666666666,0.4444444444444444,0.8260869565217391,33,17,False
+down weekends,stocks,2% or more,always_up_rate,0.3333333333333333,0.17391304347826086,0.5555555555555556,33,17,False
+down weekends,stocks,2% or more,hit_minus_always_up,0.3333333333333333,-0.11111111111111116,0.6521739130434783,33,17,False
+down weekends,stocks,2% or more,chance_hit_rate,0.6666666666666666,0.4444444444444444,0.8260869565217391,33,17,False
+down weekends,stocks,2% or more,hit_minus_chance,0.0,0.0,0.0,33,17,False
+down weekends,stocks,2% or more,slope_b,0.9309720294455739,0.2638787644997274,2.092765163127137,33,17,False
+down weekends,stocks,2% or more,median_g_over_m,0.4622700002925247,-0.13788440967134707,0.7789366280455442,33,17,False
+down weekends,etfs,all sizes,hit_rate,0.46,0.29411764705882354,0.625,50,32,False
+down weekends,etfs,all sizes,always_up_rate,0.54,0.375,0.7058823529411765,50,32,False
+down weekends,etfs,all sizes,hit_minus_always_up,-0.08000000000000002,-0.411764705882353,0.25,50,32,False
+down weekends,etfs,all sizes,chance_hit_rate,0.46,0.29411764705882354,0.625,50,32,False
+down weekends,etfs,all sizes,hit_minus_chance,0.0,0.0,0.0,50,32,False
+down weekends,etfs,all sizes,slope_b,0.38510679338605075,-0.20124051407291998,1.231230404104981,50,32,False
+down weekends,etfs,all sizes,median_g_over_m,-0.010532102646994713,-0.492756213864827,1.2410271363073022,50,32,False
+down weekends,etfs,under 0.5%,hit_rate,0.4722222222222222,0.28937969924812035,0.6470588235294118,36,28,False
+down weekends,etfs,under 0.5%,always_up_rate,0.5277777777777778,0.35294117647058826,0.7106203007518783,36,28,False
+down weekends,etfs,under 0.5%,hit_minus_always_up,-0.05555555555555558,-0.4212406015037593,0.29411764705882354,36,28,False
+down weekends,etfs,under 0.5%,chance_hit_rate,0.4722222222222222,0.28937969924812035,0.6470588235294118,36,28,False
+down weekends,etfs,under 0.5%,hit_minus_chance,0.0,0.0,0.0,36,28,False
+down weekends,etfs,under 0.5%,slope_b,-0.2472274421344433,-1.5916531569031995,1.225079041572747,36,28,False
+down weekends,etfs,under 0.5%,median_g_over_m,,,,36,28,False
+down weekends,etfs,0.5% to 1%,hit_rate,0.46153846153846156,0.16666666666666666,0.7333333333333333,13,12,True
+down weekends,etfs,0.5% to 1%,always_up_rate,0.5384615384615384,0.26666666666666666,0.8333333333333334,13,12,True
+down weekends,etfs,0.5% to 1%,hit_minus_always_up,-0.07692307692307687,-0.6666666666666667,0.4666666666666666,13,12,True
+down weekends,etfs,0.5% to 1%,chance_hit_rate,0.46153846153846156,0.16666666666666666,0.7333333333333333,13,12,True
+down weekends,etfs,0.5% to 1%,hit_minus_chance,0.0,0.0,0.0,13,12,True
+down weekends,etfs,0.5% to 1%,slope_b,3.132251269589469,1.4804872333244283,5.715177934135016,13,12,True
+down weekends,etfs,0.5% to 1%,median_g_over_m,-0.009446520301574599,-0.5481848909609979,1.2410271363073022,13,12,True
+down weekends,etfs,1% to 2%,hit_rate,0.0,0.0,0.0,1,1,True
+down weekends,etfs,1% to 2%,always_up_rate,1.0,1.0,1.0,1,1,True
+down weekends,etfs,1% to 2%,hit_minus_always_up,-1.0,-1.0,-1.0,1,1,True
+down weekends,etfs,1% to 2%,chance_hit_rate,0.0,0.0,0.0,1,1,True
+down weekends,etfs,1% to 2%,hit_minus_chance,0.0,0.0,0.0,1,1,True
+down weekends,etfs,1% to 2%,slope_b,,,,1,1,True
+down weekends,etfs,1% to 2%,median_g_over_m,-0.011617684992414825,-0.011617684992414825,-0.011617684992414825,1,1,True
+down weekends,etfs,2% or more,,,,,0,0,True
