@@ -110,3 +110,59 @@ The hit rate by move size is reported for all assets, the discovery set and the 
 - The token price combines all chains, so it is not a Solana-only price.
 - The test is about the token's own price at Monday's open, not the official NASDAQ open. Official prices are kept for private validation and are not used here.
 - Assets are not independent on the same weekend. The weekend bootstrap allows for this, but 16 assets on one weekend do not count as 16 independent observations.
+
+---
+
+## v2.1 primary measures
+
+Added on 1 Dec 2026, **after** the v1 and v2 results were seen, and committed before v2.1 was run. Only these measures decide the app wording. Everything else in v2 is secondary and stays as it is, except that within move-size buckets the slope b is dropped and the median g/m is used instead.
+
+### What was already known when this was written
+
+- The v1 and v2 results (`results.md`, `results_v2.md`).
+- The "five volatile stocks" group was chosen because these five supplied 87 of the 128 asset-weekends with moves of 2% or more in v2.
+- An exploratory check of a related question was run just before this section was written. For up weekends, it looked at how often M was below W, and the median of M / W − 1. It is close to Primary 2, but it uses medians rather than the average and is measured relative to W rather than F.
+
+### Data and method
+
+- The same 1,081 included asset-weekends as v1 and v2 (`results/weekend_panel.csv`).
+- m, g, F, W and M are as defined above.
+- 95% intervals come from the same bootstrap: whole weekends resampled, 5,000 resamples, seed 20261201.
+- The same "too small" rule applies: fewer than 30 asset-weekends or fewer than 8 distinct weekends.
+
+### Groups
+
+Each primary measure is reported separately for:
+
+| Group | Assets |
+|---|---|
+| All stocks | All 14 stocks (PFEx excluded, as before) |
+| Five volatile stocks | MSTRx, CRCLx, MSFTx, AMDx, GMEx |
+| Other stocks | NVDAx, TSLAx, COINx, AAPLx, AMZNx, GOOGLx, HOODx, METAx, MCDx |
+| ETFs | SPYx, QQQx |
+
+### Primary 1: fade (share of the weekend move kept at Monday's open)
+
+- **Sample:** asset-weekends with |m| ≥ 0.5%, in both directions.
+- **Measures:**
+  - the median of g / m;
+  - the slope b from an ordinary least-squares fit of g = a + b × m, fitted on the **same |m| ≥ 0.5% sample**.
+- **Report:** each estimate with its 95% interval, and whether the interval **excludes 0** and whether it **excludes 1**.
+- **Reading:**
+  - excludes 1 and is below it: part of the weekend move typically faded by Monday;
+  - excludes 0 and is above it: part of the move typically remained;
+  - an interval that includes 1 cannot rule out that the whole move held;
+  - an interval that includes 0 cannot rule out that none of it held.
+
+### Primary 2: weekend overpay
+
+- **Up weekends:** asset-weekends with m ≥ 1%. The measure is the **average of (m − g)**, which equals (W − M) / F: how much more someone buying at Sunday 20:00 UTC paid than the Monday price M, as a % of the Friday close. A positive value means the Sunday buyer paid more.
+- **Down weekends:** asset-weekends with m ≤ −1%. The measure is the **average of (g − m)**, which equals (M − W) / F: how far below the Monday price M someone selling at Sunday 20:00 UTC sold, as a % of the Friday close. A positive value means the Sunday seller got less.
+- **ETFs** use 0.5% in place of 1% (m ≥ 0.5% and m ≤ −0.5%), because ETFs rarely move 1% over a weekend.
+- **Report:** each average with its 95% interval, whether the interval excludes 0, the number of asset-weekends and the number of distinct weekends.
+- **Reading:** if the interval is entirely above 0, Sunday buyers (or sellers) were on average worse off than if they had traded at Monday's price.
+
+### Notes
+
+- M is the token's own price 30 minutes after the official open, not the NASDAQ opening price.
+- The measures ignore fees and the price impact of the trade itself.
