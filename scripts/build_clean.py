@@ -18,6 +18,9 @@ CLEAN = ROOT / "data" / "clean"
 REPORT = ROOT / "data_quality.md"
 NEW_YORK = ZoneInfo("America/New_York")
 JUMP_LIMIT = 0.15
+SPIKE_LIMIT = 0.15  # distance from the surrounding median that counts as a spike
+SPIKE_RETURN = 0.05  # "reversed" means back within this distance of the surrounding median
+SPIKE_MIN_NEIGHBOURS = 2  # of the 6 surrounding hours
 UNUSABLE_POOLS = {"PFE"}  # biggest Solana pool is too small for its candles to mean much
 HOUR = pd.Timedelta(hours=1)
 
@@ -94,6 +97,31 @@ def jumps(df, col):
     return hits[["timestamp_utc", "prev", col, "change", "gap_hours", "returned"]].rename(columns={col: "value"})
 
 
+def flag_spikes(df, col):
+    """Mark spikes: more than SPIKE_LIMIT away from the median of the 3 hours before and 3 hours after
+    (the row itself left out), and back within SPIKE_RETURN of that median in one of the next 2 hours.
+    Rows with fewer than SPIKE_MIN_NEIGHBOURS surrounding hours of data are not judged (never flagged).
+    Returns columns: is_spike, surrounding_median, deviation, checkable.
+    """
+    s = df.set_index("timestamp_utc")[col]
+    grid = s.reindex(pd.date_range(s.index.min(), s.index.max(), freq="h"))  # missing hours stay empty
+    around = pd.concat([grid.shift(k) for k in (3, 2, 1, -1, -2, -3)], axis=1)
+    median = around.median(axis=1, skipna=True)
+    checkable = around.notna().sum(axis=1) >= SPIKE_MIN_NEIGHBOURS
+    deviation = grid / median - 1
+    back = pd.concat([(grid.shift(-k) / median - 1).abs() <= SPIKE_RETURN for k in (1, 2)], axis=1).any(axis=1)
+    spike = checkable & (deviation.abs() > SPIKE_LIMIT) & back
+    out = pd.DataFrame({"is_spike": spike, "surrounding_median": median, "deviation": deviation,
+                        "checkable": checkable}).reindex(s.index)
+    return out.reset_index(drop=True)
+
+
+def first_week_range(df, col):
+    """Lowest and highest value in the first 7 days of data, leaving out hours already marked as spikes."""
+    week = df[(df["timestamp_utc"] < df["timestamp_utc"].min() + pd.Timedelta(days=7)) & ~df["is_spike"]][col]
+    return (week.min(), week.max()) if len(week) else (None, None)
+
+
 def long_gaps(ts, hours=24):
     gap = ts.diff() / HOUR
     big = gap[gap > hours]
@@ -112,7 +140,7 @@ def main():
     selection = json.loads((HISTORY / "selection.json").read_text())
     cutoff = pd.Timestamp(json.loads((HISTORY / "_cutoff.json").read_text())["cutoff_utc"])
     CLEAN.mkdir(parents=True, exist_ok=True)
-    token_out, pool_out, token_q, pool_q, flags = [], [], [], [], []
+    token_out, pool_out, token_q, pool_q, flags, spike_rows = [], [], [], [], [], []
 
     for coin in selection["chosen"]:
         ids = {"coin_id": coin["coin_id"], "token_symbol": coin["token_symbol"],
@@ -129,6 +157,14 @@ def main():
                         "bad_values": int((tok["price_usd"].isna() | (tok["price_usd"] <= 0)).sum())})
         for _, j in jumps(tok, "price_usd").iterrows():
             flags.append({"token": coin["token_symbol"], "source": "token", **j.to_dict()})
+        sp = flag_spikes(tok, "price_usd")
+        tok["is_spike"] = sp["is_spike"].to_numpy()
+        spike_rows += [{"token": coin["token_symbol"], "source": "token", "time": t, "value": v,
+                        "median": m, "deviation": d, "volume": None}
+                       for t, v, m, d in zip(tok["timestamp_utc"][tok["is_spike"]], tok["price_usd"][tok["is_spike"]],
+                                             sp["surrounding_median"][sp["is_spike"]], sp["deviation"][sp["is_spike"]])]
+        token_q[-1].update(spikes=int(sp["is_spike"].sum()), unjudged=int((~sp["checkable"]).sum()),
+                           first_week=first_week_range(tok, "price_usd"))
         token_out.append(tok.assign(**ids))
 
         pool, pool_info = load_pool(coin, cutoff)
@@ -146,6 +182,19 @@ def main():
                        "usable": "No" if coin["stock_ticker"] in UNUSABLE_POOLS else "Yes"})
         for _, j in jumps(pool, "close").iterrows():
             flags.append({"token": coin["token_symbol"], "source": "pool close", **j.to_dict()})
+        sp = flag_spikes(pool, "close")
+        pool["is_spike"] = sp["is_spike"].to_numpy()
+        pool["spike_has_volume"] = pd.Series(pd.NA, index=pool.index, dtype="boolean")
+        pool.loc[pool["is_spike"], "spike_has_volume"] = pool.loc[pool["is_spike"], "volume_usd"] > 0
+        spike_rows += [{"token": coin["token_symbol"], "source": "pool close", "time": t, "value": v,
+                        "median": m, "deviation": d, "volume": vol}
+                       for t, v, m, d, vol in zip(pool["timestamp_utc"][pool["is_spike"]], pool["close"][pool["is_spike"]],
+                                                  sp["surrounding_median"][sp["is_spike"]], sp["deviation"][sp["is_spike"]],
+                                                  pool["volume_usd"][pool["is_spike"]])]
+        pool_q[-1].update(spikes=int(pool["is_spike"].sum()), unjudged=int((~sp["checkable"]).sum()),
+                          spikes_with_volume=int(pool["spike_has_volume"].sum()),
+                          zero_volume=int((pool["volume_usd"] <= 0).sum()),
+                          first_week=first_week_range(pool, "close"))
         pool_out.append(pool.assign(coin_id=coin["coin_id"], pool_address=coin["pool_address"],
                                     asset_type=coin["asset_type"]))
 
@@ -153,16 +202,68 @@ def main():
     pools = pd.concat(pool_out, ignore_index=True)
     for df in (tokens, pools):
         df["timestamp_utc"] = df["timestamp_utc"].dt.strftime("%Y-%m-%dT%H:%M:%SZ")
-    tokens[["timestamp_utc", "coin_id", "token_symbol", "stock_ticker", "price_usd", "asset_type"]] \
+    tokens[["timestamp_utc", "coin_id", "token_symbol", "stock_ticker", "price_usd", "asset_type", "is_spike"]] \
         .to_csv(CLEAN / "token_hourly.csv", index=False)
-    pools[["timestamp_utc", "coin_id", "pool_address", "open", "high", "low", "close", "volume_usd", "asset_type"]] \
-        .to_csv(CLEAN / "pool_hourly.csv", index=False)
+    pools[["timestamp_utc", "coin_id", "pool_address", "open", "high", "low", "close", "volume_usd", "asset_type",
+           "is_spike", "spike_has_volume"]].to_csv(CLEAN / "pool_hourly.csv", index=False)
 
-    write_report(selection, cutoff, token_q, pool_q, flags, len(tokens), len(pools))
+    write_report(selection, cutoff, token_q, pool_q, flags, len(tokens), len(pools), spike_rows)
     print(f"token_hourly.csv: {len(tokens)} rows | pool_hourly.csv: {len(pools)} rows | flags: {len(flags)}")
 
 
-def write_report(selection, cutoff, token_q, pool_q, flags, token_rows, pool_rows):
+def spike_section(token_q, pool_q, spike_rows):
+    pool_by = {q["token_symbol"]: q for q in pool_q}
+    L = [
+        "## Spikes",
+        "",
+        f"A **spike** is an hour more than {SPIKE_LIMIT:.0%} away from the median of the surrounding 6 hours "
+        f"(3 before and 3 after, the hour itself left out) that is back within {SPIKE_RETURN:.0%} of that median "
+        "in one of the next 2 hours. A move that does not come back is not a spike. Nothing is deleted: both clean "
+        "files have an `is_spike` column, and `pool_hourly.csv` also has `spike_has_volume` (filled only for spikes). "
+        "Pool spikes use the candle's close.",
+        "",
+        f"Hours with fewer than {SPIKE_MIN_NEIGHBOURS} of the 6 surrounding hours present cannot be judged and are "
+        "never marked as spikes; they are counted as \"not judged\".",
+        "",
+        "| Token | Type | Token spikes | Token hours not judged | Pool spikes | Pool spikes with volume | Pool hours not judged |",
+        "|---|---|---:|---:|---:|---:|---:|",
+    ]
+    for q in token_q:
+        p = pool_by[q["token_symbol"]]
+        L.append(f"| {q['token_symbol']} | {q['asset_type']} | {q['spikes']} | {q['unjudged']:,} | {p['spikes']} | "
+                 f"{p['spikes_with_volume']} | {p['unjudged']:,} |")
+    L.append(f"| **Total** | | {sum(q['spikes'] for q in token_q)} | {sum(q['unjudged'] for q in token_q):,} | "
+             f"{sum(q['spikes'] for q in pool_q)} | {sum(q['spikes_with_volume'] for q in pool_q)} | "
+             f"{sum(q['unjudged'] for q in pool_q):,} |")
+    L += [""]
+    if all(q["zero_volume"] == 0 for q in pool_q):
+        L.append("- **`spike_has_volume` cannot tell spikes apart yet.** CoinGecko leaves out hours with no trades, "
+                 "so every pool candle has volume, and every pool spike shows `True`. Telling a real thin trade from a "
+                 "data error would need trade-level data or the size of the volume.")
+    wild = [(q, src) for src, rows in (("token", token_q), ("pool", pool_q)) for q in rows
+            if q["first_week"][0] and q["first_week"][1] / q["first_week"][0] > 1.5]
+    if wild:
+        L.append("- **Launch-week swings the spike rule does not catch.** In the first 7 days of data, leaving out "
+                 "hours already marked as spikes, the highest value was more than 1.5 times the lowest for: "
+                 + "; ".join(f"{q['token_symbol']} {src} ({q['first_week'][0]:,.2f} to {q['first_week'][1]:,.2f})"
+                             for q, src in wild)
+                 + ". These swings lasted several hours, so most of those hours are not marked as spikes.")
+    for source, title in (("token", "token price"), ("pool close", "pool close")):
+        top = sorted((r for r in spike_rows if r["source"] == source), key=lambda r: -abs(r["deviation"]))[:5]
+        L += ["", f"**5 biggest {title} spikes:**", ""]
+        if not top:
+            L.append("None.")
+            continue
+        head = "| Token | Time (UTC) | Value | Surrounding median | Away from median |"
+        L += [head + (" Volume (USD) |" if source != "token" else ""),
+              "|---|---|---:|---:|---:|" + ("---:|" if source != "token" else "")]
+        for r in top:
+            L.append(f"| {r['token']} | {fmt_time(r['time'])} | {r['value']:,.4f} | {r['median']:,.4f} | "
+                     f"{r['deviation']:+.1%} |" + (f" {r['volume']:,.2f} |" if source != "token" else ""))
+    return L
+
+
+def write_report(selection, cutoff, token_q, pool_q, flags, token_rows, pool_rows, spike_rows):
     built = datetime.now(timezone.utc)
     errors = ERROR_LOG.read_text().strip().splitlines() if ERROR_LOG.exists() else []
     L = [
@@ -247,6 +348,19 @@ def write_report(selection, cutoff, token_q, pool_q, flags, token_rows, pool_row
     stale = [q for q in pool_q if not pd.isna(q["last"]) and cutoff - q["last"] > pd.Timedelta(hours=24)]
     for q in stale:
         L.append(f"- {q['token_symbol']} pool: last candle {fmt_time(q['last'])} UTC, so no trades recorded since then.")
+
+    L += [""] + spike_section(token_q, pool_q, spike_rows)
+    L += [
+        "",
+        "## Analysis decisions (1 Dec 2026)",
+        "",
+        "- **Token spikes** are treated as data errors and will be excluded from the analysis.",
+        "- **Pool spikes** are kept and tagged. Spikes with trading volume are real but thin trades and may be "
+        "used for the liquidity warning.",
+        "- **GMEx:** the analysis uses only the weekends it has data for.",
+        "- **PFEx** is excluded from the main analysis because of the gaps in its token price. Its pool data is "
+        "unusable.",
+    ]
 
     L += ["", f"### Moves above {JUMP_LIMIT:.0%} between consecutive rows", "",
           "These could be stock splits, data errors or real moves. \"Gap\" is the hours between the two rows; "
