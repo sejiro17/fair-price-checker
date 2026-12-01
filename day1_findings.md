@@ -87,13 +87,23 @@ The largest pool is 0.36% below the underlyings price and 0.44% below the median
 
 ## Data limits
 
-**How far back**
-- We asked for 90 days and received 90 days. Anything older was not tested.
-- The pool used for Solana candles was created on 11 Feb 2026, so that pool cannot have earlier history.
+**How far back (hourly history check, 4 calls, 1 Dec 2026; files `data/raw/i_*.json`)**
+
+Per CoinGecko's docs, hourly token prices come in windows of up to 100 days per call (`/market_chart/range`). Pool candles go back to Sep 2021 on the Analyst plan, at most 6 months and 1,000 candles per call. In practice, TSLAx's own start date is the limit:
+
+| Data | Hourly history starts | Notes |
+|---|---|---|
+| Token price (all chains) | 29 Jun 2025, 12:00 UTC | One 21-hour gap on the first day, then no gaps. About 17 months to date, so about 6 calls of 100 days for the full history. |
+| Token price, single request over 100 days | Not possible | `/market_chart` with `days=365` and `interval=hourly` returned an error (`days_limit exceeded permissable value`) rather than switching to daily. |
+| Oldest TSLAx / USDC pool (created 27 Jun 2025) | 29 Jun 2025, 10:00 UTC | Hours with no trades are left out: 51 hours missing over the first month, as trading was thin early. |
+| Biggest pool (created 11 Feb 2026) | 11 Feb 2026, 11:00 UTC | Starts at creation. 4 single missing hours in the first month. |
+
+- The hourly history from 1 Dec covered 90 days, which includes 13 weekends. Going back to June 2025 gives about 74 weekends.
+- The biggest pool only exists from Feb 2026. Pool history before then must come from older, smaller pools.
 
 **Hourly vs daily**
-- Overall token price: both daily and hourly work.
-- Solana pool candles: only daily was tested. Shorter intervals were not.
+- Token price: daily and hourly both work. 5-minute data was not tested.
+- Solana pool candles: daily and hourly both work.
 - The last point in each history series is for the current, unfinished period.
 
 **Coverage**
@@ -111,3 +121,18 @@ The largest pool is 0.36% below the underlyings price and 0.44% below the median
 - Behaviour outside US market hours: the snapshot was taken on a Tuesday at 13:23 New York time, during regular trading. Nights, weekends and holidays are untested, and the gaps above may look different then.
 - `basis` in `h_derivatives_tickers.json` matches the simple percentage gap between `price` and `index` in only 3 of 72 rows. Check its definition before using it.
 - Call limits and rate limits of the plan were not checked, and the saved responses do not name the plan.
+
+## Decisions
+
+**1. Benchmark (decided 1 Dec 2026)**
+- In the live app, the reference price is the token's own hourly price at the official NASDAQ close: 20:00 UTC during US daylight saving time, 21:00 UTC otherwise, and earlier on half-days (for example 18:00 UTC on 27 Nov 2026).
+- Official NASDAQ closes are used only to check this reference privately for a sample of dates. They are never shown in the app.
+- The derivatives index is not trusted yet. `scripts/snapshot_close.py` records the token price, the biggest Solana pool price and the derivatives index at the close so they can be compared.
+
+**2. What the app tells users (product decision, 1 Dec 2026)**
+- The app never says "overpriced" or "underpriced".
+- It shows three facts:
+  1. How far the token is above or below Friday's close, in %.
+  2. How often past weekend moves of that size held until Monday's open.
+  3. The price impact of buying a set dollar amount.
+- Reason: a weekend gap can reflect real news while NASDAQ is shut, so it is not proof of a wrong price.
