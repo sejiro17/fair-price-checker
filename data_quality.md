@@ -1,6 +1,6 @@
 # Data quality: hourly price history
 
-Built 01 Dec 2026 19:45 UTC (20:45 Lagos) from the raw responses in `data/raw/history/`. Data runs up to the cutoff hour, 01 Dec 2026 19:00 UTC (rows at or after it are left out because that hour was not finished).
+Built 01 Dec 2026 20:16 UTC (21:16 Lagos) from the raw responses in `data/raw/history/`. Data runs up to the cutoff hour, 01 Dec 2026 19:00 UTC (rows at or after it are left out because that hour was not finished).
 
 - Tokens: 17 (15 stocks, 2 ETFs). Stocks are the top 15 xStocks with a Solana address by 24h volume at 2026-12-01 19:08 UTC, excluding ANT, SKHY, SPCX.
 - Clean files: `data/clean/token_hourly.csv` (195,794 rows), `data/clean/pool_hourly.csv` (97,217 rows). Not in git.
@@ -118,10 +118,42 @@ Hours with fewer than 2 of the 6 surrounding hours present cannot be judged and 
 | AMZNx | 2025-07-05 21:00 | 598.5204 | 919.8809 | -34.9% | 711.28 |
 | AMDx | 2026-09-09 20:00 | 616.9102 | 475.5404 | +29.7% | 34,332.78 |
 
+## Launch burn-in
+
+The first 14 days after each token's first price point are a burn-in period, marked by the `in_burn_in` column in both clean files (nothing is deleted). Pool rows use the token's burn-in end, not the pool's own creation date, so pool hours before the token's first price point are also in burn-in.
+
+Complete weekends after burn-in are shown with all hours, and with token spike hours removed (spikes will be excluded from the analysis, which breaks a weekend).
+
+| Token | Type | Burn-in ends (UTC) | Token hours in burn-in | Token complete weekends after burn-in | Same, spike hours removed | Pool hours in burn-in | Pool complete weekends after burn-in |
+|---|---|---|---:|---:|---:|---:|---:|
+| NVDAx | stock | 2025-07-11 18:00 | 305 | 73 / 73 | 73 / 73 | 0 | 22 / 31 |
+| TSLAx | stock | 2025-07-13 12:00 | 316 | 72 / 72 | 72 / 72 | 0 | 28 / 42 |
+| COINx | stock | 2025-07-14 14:00 | 336 | 72 / 72 | 72 / 72 | 0 | 1 / 37 |
+| AAPLx | stock | 2025-07-11 17:00 | 302 | 73 / 73 | 73 / 73 | 274 | 13 / 73 |
+| CRCLx | stock | 2025-07-14 18:00 | 336 | 72 / 72 | 72 / 72 | 0 | 38 / 42 |
+| AMZNx | stock | 2025-07-18 14:00 | 336 | 72 / 72 | 72 / 72 | 389 | 1 / 72 |
+| MSTRx | stock | 2025-07-14 19:00 | 336 | 72 / 72 | 72 / 72 | 0 | 9 / 31 |
+| GOOGLx | stock | 2025-07-15 14:00 | 336 | 72 / 72 | 72 / 72 | 0 | 8 / 71 |
+| HOODx | stock | 2025-07-16 14:00 | 336 | 72 / 72 | 72 / 72 | 265 | 1 / 72 |
+| METAx | stock | 2025-07-15 15:00 | 336 | 72 / 72 | 72 / 72 | 0 | 5 / 68 |
+| PFEx | stock | 2025-12-04 07:00 | 236 | 20 / 52 | 20 / 52 | 0 | 0 / 8 |
+| MCDx | stock | 2025-07-21 14:00 | 336 | 71 / 71 | 71 / 71 | 0 | 1 / 64 |
+| AMDx | stock | 2026-01-31 09:00 | 336 | 39 / 43 | 38 / 43 | 0 | 0 / 25 |
+| MSFTx | stock | 2025-10-13 13:00 | 313 | 55 / 59 | 55 / 59 | 0 | 12 / 12 |
+| GMEx | stock | 2025-07-25 05:00 | 88 | 43 / 58 | 40 / 58 | 0 | 3 / 16 |
+| SPYx | etf | 2025-07-15 07:00 | 336 | 72 / 72 | 72 / 72 | 0 | 13 / 42 |
+| QQQx | etf | 2025-07-15 15:00 | 312 | 72 / 72 | 72 / 72 | 0 | 14 / 31 |
+
+**Launch check.** Hours in the first 30 days of data more than 15% away from the median of the 14 days right after burn-in, for the assets with launch-week swings:
+
+- AMZNx token: reference median 230.89. 51 hours more than 15% away, the last at 2025-07-06 19:00 UTC. Burn-in ends 2025-07-18 14:00 UTC. **All of them fall inside the burn-in.**
+- AMZNx pool: reference median 229.86. 120 hours more than 15% away, the last at 2025-07-07 05:00 UTC. Burn-in ends 2025-07-18 14:00 UTC. **All of them fall inside the burn-in.**
+
 ## Analysis decisions (1 Dec 2026)
 
 - **Token spikes** are treated as data errors and will be excluded from the analysis.
 - **Pool spikes** are kept and tagged. Spikes with trading volume are real but thin trades and may be used for the liquidity warning.
+- **Launch burn-in:** for all 17 assets, the first 14 days after the token's first price point are excluded from the analysis (`in_burn_in` is True). One rule for every asset, instead of a fix for AMZNx alone. The spike rule is unchanged.
 - **GMEx:** the analysis uses only the weekends it has data for.
 - **PFEx** is excluded from the main analysis because of the gaps in its token price. Its pool data is unusable.
 
