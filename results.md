@@ -1,6 +1,6 @@
 # Weekend analysis v1: results
 
-Run on 1 Dec 2026, following `analysis_plan.md` (commit `c6cbb34`) with no changes. Data: hourly token prices up to 1 Dec 2026 18:00 UTC. Script: `scripts/weekend_analysis.py`. Numbers: `results/metrics.csv`, `results/hit_rate_by_bucket.csv`, `results/weekend_panel.csv`.
+Run on 1 Dec 2026, following `analysis_plan.md` (commit `4e21b58`) with no changes. Data: hourly token prices up to 1 Dec 2026 18:00 UTC. Script: `scripts/weekend_analysis.py`. Numbers: `results/metrics.csv`, `results/hit_rate_by_bucket.csv`, `results/weekend_panel.csv`.
 
 All intervals are 95% intervals from a bootstrap that resamples whole weekends.
 

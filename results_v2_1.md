@@ -2,7 +2,7 @@
 
 Run on 1 Dec 2026. Script: `scripts/weekend_analysis_v2_1.py`. Numbers: `results/v2_1/primary.csv`.
 
-The primary measures were written into `analysis_plan.md` ("v2.1 primary measures", commit `43c77e9`) and committed **before** this run, but **after** the v1 and v2 results were seen. The plan lists what was already known, including the exploratory check described in the last section of this file. Only these measures decide the app wording.
+The primary measures were written into `analysis_plan.md` ("v2.1 primary measures", commit `d25e00b`) and committed **before** this run, but **after** the v1 and v2 results were seen. The plan lists what was already known, including the exploratory check described in the last section of this file. Only these measures decide the app wording.
 
 - **Sample:** the same 1,081 asset-weekends as v1 and v2. PFEx is excluded.
 - **Intervals:** 95%, from a bootstrap that resamples whole weekends.
