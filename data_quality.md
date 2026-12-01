@@ -1,6 +1,6 @@
 # Data quality: hourly price history
 
-Built 01 Dec 2026 20:16 UTC (21:16 Lagos) from the raw responses in `data/raw/history/`. Data runs up to the cutoff hour, 01 Dec 2026 19:00 UTC (rows at or after it are left out because that hour was not finished).
+Built 01 Dec 2026 20:32 UTC (21:32 Lagos) from the raw responses in `data/raw/history/`. Data runs up to the cutoff hour, 01 Dec 2026 19:00 UTC (rows at or after it are left out because that hour was not finished).
 
 - Tokens: 17 (15 stocks, 2 ETFs). Stocks are the top 15 xStocks with a Solana address by 24h volume at 2026-12-01 19:08 UTC, excluding ANT, SKHY, SPCX.
 - Clean files: `data/clean/token_hourly.csv` (195,794 rows), `data/clean/pool_hourly.csv` (97,217 rows). Not in git.
@@ -120,7 +120,11 @@ Hours with fewer than 2 of the 6 surrounding hours present cannot be judged and 
 
 ## Launch burn-in
 
-The first 14 days after each token's first price point are a burn-in period, marked by the `in_burn_in` column in both clean files (nothing is deleted). Pool rows use the token's burn-in end, not the pool's own creation date, so pool hours before the token's first price point are also in burn-in.
+Burn-in covers the first 14 days after each token's first price point, and the first 14 days after the first price point following any token data gap longer than 7 days. It is marked by the `in_burn_in` column in both clean files (nothing is deleted). Pool rows use the token's burn-in windows, not the pool's own creation date, so pool hours before the token's first price point are also in burn-in.
+
+Burn-ins after a data gap: GMEx restarted 2025-10-20 09:00 UTC (burn-in until 2025-11-03 09:00).
+
+The "Burn-in ends" column shows the end of the launch burn-in only.
 
 Complete weekends after burn-in are shown with all hours, and with token spike hours removed (spikes will be excluded from the analysis, which breaks a weekend).
 
@@ -140,7 +144,7 @@ Complete weekends after burn-in are shown with all hours, and with token spike h
 | MCDx | stock | 2025-07-21 14:00 | 336 | 71 / 71 | 71 / 71 | 0 | 1 / 64 |
 | AMDx | stock | 2026-01-31 09:00 | 336 | 39 / 43 | 38 / 43 | 0 | 0 / 25 |
 | MSFTx | stock | 2025-10-13 13:00 | 313 | 55 / 59 | 55 / 59 | 0 | 12 / 12 |
-| GMEx | stock | 2025-07-25 05:00 | 88 | 43 / 58 | 40 / 58 | 0 | 3 / 16 |
+| GMEx | stock | 2025-07-25 05:00 | 414 | 42 / 56 | 39 / 56 | 0 | 3 / 16 |
 | SPYx | etf | 2025-07-15 07:00 | 336 | 72 / 72 | 72 / 72 | 0 | 13 / 42 |
 | QQQx | etf | 2025-07-15 15:00 | 312 | 72 / 72 | 72 / 72 | 0 | 14 / 31 |
 
@@ -154,6 +158,7 @@ Complete weekends after burn-in are shown with all hours, and with token spike h
 - **Token spikes** are treated as data errors and will be excluded from the analysis.
 - **Pool spikes** are kept and tagged. Spikes with trading volume are real but thin trades and may be used for the liquidity warning.
 - **Launch burn-in:** for all 17 assets, the first 14 days after the token's first price point are excluded from the analysis (`in_burn_in` is True). One rule for every asset, instead of a fix for AMZNx alone. The spike rule is unchanged.
+- **Burn-in after data gaps:** the same 14-day burn-in also applies after any token data gap longer than 7 days, for all assets (added for GMEx's restart after its long gap).
 - **GMEx:** the analysis uses only the weekends it has data for.
 - **PFEx** is excluded from the main analysis because of the gaps in its token price. Its pool data is unusable.
 

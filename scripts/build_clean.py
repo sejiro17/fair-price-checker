@@ -21,7 +21,8 @@ JUMP_LIMIT = 0.15
 SPIKE_LIMIT = 0.15  # distance from the surrounding median that counts as a spike
 SPIKE_RETURN = 0.05  # "reversed" means back within this distance of the surrounding median
 SPIKE_MIN_NEIGHBOURS = 2  # of the 6 surrounding hours
-BURN_IN = pd.Timedelta(days=14)  # launch period left out of the analysis, from the token's first data point
+BURN_IN = pd.Timedelta(days=14)  # left out of the analysis after launch and after long data gaps
+RESTART_GAP = pd.Timedelta(days=7)  # a token gap longer than this starts a new burn-in
 LAUNCH_OFF = 0.15  # launch-check distance from the post-burn-in median
 UNUSABLE_POOLS = {"PFE"}  # biggest Solana pool is too small for its candles to mean much
 HOUR = pd.Timedelta(hours=1)
@@ -118,6 +119,22 @@ def flag_spikes(df, col):
     return out.reset_index(drop=True)
 
 
+def burn_in_starts(ts):
+    """The token's first price point, plus the first point after every gap longer than RESTART_GAP."""
+    ts = ts.sort_values().reset_index(drop=True)
+    after_gap = ts[ts.diff() > RESTART_GAP]
+    return [ts.iloc[0]] + list(after_gap)
+
+
+def in_burn_in(ts, starts):
+    """True inside any burn-in window. Anything before the first window's end counts (pool hours can
+    come before the token's first price point)."""
+    mask = ts < starts[0] + BURN_IN
+    for s in starts[1:]:
+        mask |= (ts >= s) & (ts < s + BURN_IN)
+    return mask
+
+
 def launch_check(df, col, burn_end):
     """Hours in the first 30 days of data more than LAUNCH_OFF away from the median of the 14 days
     right after the burn-in. Returns (reference median, bad hours, bad hours after burn-in, last bad hour)."""
@@ -174,10 +191,11 @@ def main():
             flags.append({"token": coin["token_symbol"], "source": "token", **j.to_dict()})
         sp = flag_spikes(tok, "price_usd")
         tok["is_spike"] = sp["is_spike"].to_numpy()
-        burn_end = tok["timestamp_utc"].min() + BURN_IN
-        tok["in_burn_in"] = tok["timestamp_utc"] < burn_end
+        starts = burn_in_starts(tok["timestamp_utc"])
+        burn_end = starts[0] + BURN_IN
+        tok["in_burn_in"] = in_burn_in(tok["timestamp_utc"], starts)
         after = tok[~tok["in_burn_in"]]
-        token_q[-1].update(burn_end=burn_end, burn_rows=int(tok["in_burn_in"].sum()),
+        token_q[-1].update(burn_end=burn_end, restarts=starts[1:], burn_rows=int(tok["in_burn_in"].sum()),
                            weekends_after=weekends(after["timestamp_utc"]),
                            weekends_after_no_spikes=weekends(after.loc[~after["is_spike"], "timestamp_utc"]),
                            launch_check=launch_check(tok, "price_usd", burn_end))
@@ -206,7 +224,7 @@ def main():
             flags.append({"token": coin["token_symbol"], "source": "pool close", **j.to_dict()})
         sp = flag_spikes(pool, "close")
         pool["is_spike"] = sp["is_spike"].to_numpy()
-        pool["in_burn_in"] = pool["timestamp_utc"] < burn_end  # the token's burn-in, not the pool's creation
+        pool["in_burn_in"] = in_burn_in(pool["timestamp_utc"], starts)  # the token's burn-in, not the pool's
         pool_q[-1].update(burn_rows=int(pool["in_burn_in"].sum()),
                           weekends_after=weekends(pool.loc[~pool["in_burn_in"], "timestamp_utc"]),
                           launch_check=launch_check(pool, "close", burn_end))
@@ -381,9 +399,21 @@ def write_report(selection, cutoff, token_q, pool_q, flags, token_rows, pool_row
         "",
         "## Launch burn-in",
         "",
-        f"The first {BURN_IN.days} days after each token's first price point are a burn-in period, marked by the "
-        "`in_burn_in` column in both clean files (nothing is deleted). Pool rows use the token's burn-in end, not "
-        "the pool's own creation date, so pool hours before the token's first price point are also in burn-in.",
+        f"Burn-in covers the first {BURN_IN.days} days after each token's first price point, and the first "
+        f"{BURN_IN.days} days after the first price point following any token data gap longer than "
+        f"{RESTART_GAP.days} days. It is marked by the `in_burn_in` column in both clean files (nothing is deleted). "
+        "Pool rows use the token's burn-in windows, not the pool's own creation date, so pool hours before the "
+        "token's first price point are also in burn-in.",
+        "",
+    ]
+    restarted = [q for q in token_q if q["restarts"]]
+    L.append("Burn-ins after a data gap: " + ("; ".join(
+        f"{q['token_symbol']} restarted " + ", ".join(f"{fmt_time(s)} UTC (burn-in until {fmt_time(s + BURN_IN)})"
+                                                     for s in q["restarts"]) for q in restarted)
+        if restarted else "none") + ".")
+    L += [
+        "",
+        "The \"Burn-in ends\" column shows the end of the launch burn-in only.",
         "",
         "Complete weekends after burn-in are shown with all hours, and with token spike hours removed "
         "(spikes will be excluded from the analysis, which breaks a weekend).",
@@ -418,6 +448,8 @@ def write_report(selection, cutoff, token_q, pool_q, flags, token_rows, pool_row
         f"- **Launch burn-in:** for all {len(token_q)} assets, the first {BURN_IN.days} days after the token's first "
         "price point are excluded from the analysis (`in_burn_in` is True). One rule for every asset, instead of a "
         "fix for AMZNx alone. The spike rule is unchanged.",
+        f"- **Burn-in after data gaps:** the same {BURN_IN.days}-day burn-in also applies after any token data gap "
+        f"longer than {RESTART_GAP.days} days, for all assets (added for GMEx's restart after its long gap).",
         "- **GMEx:** the analysis uses only the weekends it has data for.",
         "- **PFEx** is excluded from the main analysis because of the gaps in its token price. Its pool data is "
         "unusable.",
