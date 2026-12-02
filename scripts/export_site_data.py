@@ -31,6 +31,8 @@ LINES = {
                     "30 minutes after Monday's open.",
     "weekend_rally": "Past weekend rallies this big showed no clear pattern across stocks.",
     "weekend_small": "Small weekend move (under 1%)",
+    "finding_rally": "Weekend rallies pointed the same way, with buyers paying more, but the evidence was not clear "
+                     "enough to claim.",
 }
 
 
@@ -113,7 +115,7 @@ def main():
     assert len(assets) == 16 and sum(a["type"] == "etf" for a in assets) == 2
 
     findings = {
-        "source": "findings_summary.md (frozen 1 Dec 2026, additions 2 Dec 2026)",
+        "source": "findings_summary.md (frozen 1 Dec 2026, additions 2 and 3 Dec 2026)",
         "period": "Jul 2025 to Nov 2026",
         "lines": LINES,
         "weekend_drop": result("results/v2_1/primary.csv", group="all stocks", measure="undersell_down"),

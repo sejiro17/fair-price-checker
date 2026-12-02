@@ -114,6 +114,7 @@ After a weekend rally of 1% or more in the five most volatile stocks (MSTRx, CRC
 
   - **Measured from Sunday 20:00 UTC only.** A line shown at another weekend hour uses a result measured at Sunday 20:00 UTC.
   - **The fade figure ("about half remained", 0.48, 0.16 to 0.78) moves to the Weekend Finding page** as background. It is not a live line.
+  - **Weekend Finding page, rally wording (decided 3 Dec 2026):** "Weekend rallies pointed the same way, with buyers paying more, but the evidence was not clear enough to claim." Backed by Primary 2, all stocks: buyer overpay 1.00% (−0.05% to 1.92%), 177 stock-weekends from 59 weekends. The estimate is positive (Sunday buyers paid more on average), but the interval includes 0, so no claim is made. The chart label stays "no clear pattern", and the live weekend line above is unchanged. The result is kept as pre-registered: it depends on one extreme but real weekend (NVDAx, 21 Nov 2026; `data_check_nov2026.md`), which stays in the data.
   - **Closed (2 Dec 2026): the "Market open" status line is kept, and it states its evidence:** "Tokens track the real shares (validated against official closes, median gap 0.13%)." The evidence is the validation (`validation.md`), not a primary result, and the line says so.
 
 ## What the app will and will not say

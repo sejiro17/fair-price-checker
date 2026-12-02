@@ -14,7 +14,7 @@ import { getCosts } from "@/lib/jupiter";
 import { getLive } from "@/lib/live";
 import { formatClose } from "@/lib/market";
 import { PastWeekends } from "@/components/charts";
-import { pastWeekends, RESEARCH_PERIOD } from "@/lib/research";
+import { pastWeekends, RESEARCH_PERIOD, WEEKEND_NOTES } from "@/lib/research";
 
 export function generateStaticParams() {
   return ASSETS.map((a) => ({ symbol: a.symbol }));
@@ -177,7 +177,7 @@ function PastWeekendsBlock({ asset }: { asset: Asset }) {
         Monday&rsquo;s open, both against Friday&rsquo;s close. The {rows.length} most recent weekends in the research, newest first.
       </p>
       <div className="mt-3 overflow-x-auto" role="region" aria-label={`Past weekends for ${asset.symbol}`}>
-        <PastWeekends rows={rows} />
+        <PastWeekends rows={rows} notes={WEEKEND_NOTES[asset.symbol]} />
       </div>
       <p className="mt-3 text-[13px] leading-relaxed text-muted">
         {asset.type === "etf"

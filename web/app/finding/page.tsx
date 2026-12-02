@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChartFrame, MoveScatter, RangeChart, RatioBars } from "@/components/charts";
 import { LampDrawing } from "@/components/Lamp";
-import { FINDINGS, WEEKEND_VOLUME, type Result } from "@/lib/content";
+import { FINDINGS, LINES, WEEKEND_VOLUME, type Result } from "@/lib/content";
 import { RESEARCH_PERIOD, stockWeekendPoints } from "@/lib/research";
 
 export const metadata: Metadata = { title: "The weekend finding" };
@@ -154,7 +154,7 @@ export default function FindingPage() {
         <h2 className="font-serif text-3xl">What this means for you</h2>
         <ul className="mt-5 space-y-4 text-[15px] leading-relaxed text-fg/90">
           <li className="flex gap-3"><span className="font-mono text-lime">1</span><span>After a weekend drop of 1% or more, selling on Sunday has on average got about 1.2% less than the price 30 minutes after Monday&rsquo;s open, across 14 stocks.</span></li>
-          <li className="flex gap-3"><span className="font-mono text-lime">2</span><span>Weekend rallies showed no clear pattern across stocks. On weeknights, moves typically held until the next open.</span></li>
+          <li className="flex gap-3"><span className="font-mono text-lime">2</span><span>{LINES.finding_rally} On weeknights, moves typically held until the next open.</span></li>
           <li className="flex gap-3"><span className="font-mono text-lime">3</span><span>These are historical averages, not advice and not a promise. Individual weekends vary widely, fees are not included, and past patterns may not repeat.</span></li>
         </ul>
         <Link href="/method" className="mt-7 inline-flex items-center gap-2 font-mono text-xs text-fg underline decoration-line underline-offset-4 hover:decoration-lime">

@@ -1,12 +1,13 @@
 {
-  "source": "findings_summary.md (frozen 1 Dec 2026, additions 2 Dec 2026)",
+  "source": "findings_summary.md (frozen 1 Dec 2026, additions 2 and 3 Dec 2026)",
   "period": "Jul 2025 to Nov 2026",
   "lines": {
     "status_open": "Tokens track the real shares (validated against official closes, median gap 0.13%).",
     "status_weeknight": "Past weeknight moves in tokenized stocks have typically held until the next morning's open.",
     "weekend_drop": "After past weekend drops this big, Sunday sellers got on average about 1.2% less than the price 30 minutes after Monday's open.",
     "weekend_rally": "Past weekend rallies this big showed no clear pattern across stocks.",
-    "weekend_small": "Small weekend move (under 1%)"
+    "weekend_small": "Small weekend move (under 1%)",
+    "finding_rally": "Weekend rallies pointed the same way, with buyers paying more, but the evidence was not clear enough to claim."
   },
   "weekend_drop": {
     "estimate": 0.01153551292271366,
