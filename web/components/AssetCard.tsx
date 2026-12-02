@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Flash } from "@/components/Motion";
 import { weekendLine, type WeekendLine } from "@/lib/content";
 import type { LiveAsset } from "@/lib/live";
 import { formatClose, type Status } from "@/lib/market";
@@ -18,7 +19,7 @@ export function changeText(change: number) {
 export const toneOf = (change: number | null) => {
   if (change === null) return "text-muted";
   const c = shown(change);
-  return c > 0 ? "text-lime" : c < 0 ? "text-coral" : "text-fg";
+  return c > 0 ? "text-up" : c < 0 ? "text-coral" : "text-fg"; // green up, coral down; lilac never means up
 };
 
 export function EtfPill() {
@@ -56,7 +57,7 @@ export function AssetCard({ asset, status, commonClose }: Props) {
   return (
     <Link
       href={`/stock/${asset.symbol}`}
-      className="group flex flex-col rounded-2xl border border-line bg-[#0c0c0c] p-6 transition-colors hover:border-[#2e2e2e] focus-visible:outline focus-visible:outline-1 focus-visible:outline-lime"
+      className="card-lift group flex flex-col rounded-2xl border border-line bg-[#0c0c0c] p-6 focus-visible:outline focus-visible:outline-1 focus-visible:outline-lilac"
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
@@ -66,7 +67,7 @@ export function AssetCard({ asset, status, commonClose }: Props) {
         <span className="truncate text-xs text-muted">{asset.name}</span>
       </div>
       <p className="tabular mt-6 font-mono text-[1.9rem] leading-none tracking-tight text-fg">
-        {asset.price === null ? "—" : money(asset.price)}
+        <Flash value={asset.price}>{asset.price === null ? "—" : money(asset.price)}</Flash>
       </p>
       <div className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1 font-mono text-[11px] text-muted">
         <span className={`tabular text-sm ${toneOf(asset.change)}`}>{asset.change === null ? "—" : changeText(asset.change)}</span>
@@ -83,7 +84,7 @@ export function AssetRow({ asset, status, commonClose }: Props) {
   const note = closeNote(asset, commonClose);
   return (
     <li className="border-b border-line">
-      <Link href={`/stock/${asset.symbol}`} className="block py-3.5 active:bg-[#101010] focus-visible:outline focus-visible:outline-1 focus-visible:outline-lime">
+      <Link href={`/stock/${asset.symbol}`} className="row-tap -mx-2 block rounded-lg px-2 py-3.5 focus-visible:outline focus-visible:outline-1 focus-visible:outline-lilac">
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
@@ -93,7 +94,7 @@ export function AssetRow({ asset, status, commonClose }: Props) {
             <p className="mt-0.5 truncate text-xs text-muted">{asset.name}</p>
           </div>
           <div className="shrink-0 text-right font-mono">
-            <p className="tabular text-[15px] text-fg">{asset.price === null ? "—" : money(asset.price)}</p>
+            <p className="tabular text-[15px] text-fg"><Flash value={asset.price}>{asset.price === null ? "—" : money(asset.price)}</Flash></p>
             <p className={`tabular mt-0.5 text-xs ${toneOf(asset.change)}`}>{asset.change === null ? "—" : changeText(asset.change)}</p>
           </div>
         </div>

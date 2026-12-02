@@ -128,7 +128,7 @@ export default function MethodPage() {
       </div>
 
       <p className="mt-6 font-mono text-xs text-muted">
-        <Link href="/finding" className="text-fg underline decoration-line underline-offset-4 hover:decoration-lime">&larr; Back to the finding</Link>
+        <Link href="/finding" className="text-fg underline decoration-line underline-offset-4 hover:decoration-lilac">&larr; Back to the finding</Link>
       </p>
     </article>
   );

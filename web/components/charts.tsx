@@ -1,17 +1,23 @@
-// Minimal, server-rendered SVG charts for historical research results (no live data, no client JavaScript).
+// Minimal, server-rendered SVG charts for historical research results (no live data). The only client JavaScript is
+// Reveal, which plays the one-time entrance animation (rv-* classes, see globals.css).
 // Thin marks, hairline axes, no gridline clutter. Hover tooltips use native SVG <title> elements; every chart
 // also has a text summary for screen readers and for anyone who prefers words.
 
 const FG = "#EDEDED";
 const MUTED = "#8A8A8A";
 const LINE = "#2A2A2A";
-const LIME = "#B4F06E";
+const LILAC = "#C4B0FF"; // brand accent; never used to mean "up"
 const CORAL = "#F08A7A";
+
+/** Per-element animation delay for the entrance animation (read by the rv-* classes). */
+const delay = (s: number) => ({ "--d": `${s.toFixed(2)}s` }) as React.CSSProperties;
 
 const signed = (x: number, dp = 1) => {
   const r = Number(x.toFixed(dp)); // sign follows the figure as shown
   return `${r > 0 ? "+" : r < 0 ? "−" : ""}${Math.abs(r).toFixed(dp)}`;
 };
+
+import { Reveal } from "@/components/Motion";
 
 export function ChartFrame({ title, period, summary, children, caption }: {
   title: string; period: string; summary: string; children: React.ReactNode; caption?: React.ReactNode;
@@ -22,9 +28,9 @@ export function ChartFrame({ title, period, summary, children, caption }: {
         <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">{title}</p>
         <p className="font-mono text-[11px] text-muted">{period}</p>
       </div>
-      <div className="mt-3 rounded-2xl border border-line bg-[#0c0c0c] p-3 sm:p-5" role="img" aria-label={summary}>
+      <Reveal className="mt-3 rounded-2xl border border-line bg-[#0c0c0c] p-3 sm:p-5" role="img" aria-label={summary}>
         {children}
-      </div>
+      </Reveal>
       <figcaption className="mt-3 text-[13px] leading-relaxed text-muted">
         {caption}
         <span className="sr-only"> {summary}</span>
@@ -77,6 +83,8 @@ export function MoveScatter({ points, fit, limit = 10, fitMin = 0.5 }: {
       </circle>
     );
   };
+  const bands = Array.from({ length: 10 }, (_, b) => b);
+  const band = (p: Point) => Math.min(9, Math.floor(((Math.max(-limit, Math.min(limit, p.m)) + limit) / (2 * limit)) * 10));
   const diagonal = (
     <line x1={x(-limit)} y1={y(-limit)} x2={x(limit)} y2={y(limit)} stroke={MUTED} strokeWidth="1" strokeDasharray="1.5 3" strokeLinecap="round" />
   );
@@ -92,21 +100,30 @@ export function MoveScatter({ points, fit, limit = 10, fitMin = 0.5 }: {
         </g>
       ))}
       {/* the "move fully held" diagonal (g = m): grey, dotted */}
-      {diagonal}
-      {faint.map((p, i) => dot(p, i, true))}
-      {main.map((p, i) => dot(p, i, false))}
-      {/* the pre-registered fitted line: thin, dashed, lime; drawn over the dots */}
+      <g className="rv-draw" style={delay(0.1)}>{diagonal}</g>
+      {/* dots fade in left to right, in ten bands (one animated group per band keeps the markup light) */}
+      {bands.map((b) => (
+        <g key={b} className="rv-fade" style={delay(0.06 * b)}>
+          {faint.map((p, i) => (band(p) === b ? dot(p, i, true) : null))}
+          {main.map((p, i) => (band(p) === b ? dot(p, i, false) : null))}
+        </g>
+      ))}
+      {/* the pre-registered fitted line: thin, dashed, lilac; drawn over the dots */}
       {fit ? (
-        <line x1={x(-limit)} y1={y(fit.intercept - fit.slope * limit)} x2={x(limit)} y2={y(fit.intercept + fit.slope * limit)}
-          stroke={LIME} strokeWidth="1.25" strokeDasharray="5 4" />
+        <g className="rv-draw" style={delay(0.55)}>
+          <line x1={x(-limit)} y1={y(fit.intercept - fit.slope * limit)} x2={x(limit)} y2={y(fit.intercept + fit.slope * limit)}
+            stroke={LILAC} strokeWidth="1.25" strokeDasharray="5 4" />
+        </g>
       ) : null}
       {/* line labels last, on small dark boxes, so no dot sits on top of them */}
       {/* left of the diagonal's top end, so the box never covers the line (it crosses x(limit) - 22 at the box's bottom) */}
+      <g className="rv-fade" style={delay(1.1)}>
       <LineLabel right={x(limit) - 24} baseline={y(limit) + 13} color={MUTED} text="move fully held" />
       {fit ? (
         // this box crosses the diagonal, so the diagonal is drawn again between the box and the text: the line stays whole
-        <LineLabel right={x(limit) - 2} baseline={y(fit.intercept + fit.slope * limit) - 8} color={LIME} text="fitted line (moves of 0.5% or more)" under={diagonal} />
+        <LineLabel right={x(limit) - 2} baseline={y(fit.intercept + fit.slope * limit) - 8} text="fitted line (moves of 0.5% or more)" color={LILAC} under={diagonal} />
       ) : null}
+      </g>
       <text x={(L + W - R) / 2} y={H - 4} textAnchor="middle" fontSize="9.5" fill={MUTED} fontFamily="var(--font-jetbrains-mono)">
         Weekend move, Friday close to Sunday 20:00 UTC
       </text>
@@ -119,8 +136,8 @@ export function MoveScatter({ points, fit, limit = 10, fitMin = 0.5 }: {
 
 /* ---------- Estimates with 95% ranges (dot + line) ---------- */
 
-export type RangeRow = { label: string; sub?: string; est: number; lo: number; hi: number; tone: "coral" | "lime" | "fg" | "muted"; valueLabel: string };
-const toneColor = { coral: CORAL, lime: LIME, fg: FG, muted: MUTED };
+export type RangeRow = { label: string; sub?: string; est: number; lo: number; hi: number; tone: "coral" | "lilac" | "fg" | "muted"; valueLabel: string };
+const toneColor = { coral: CORAL, lilac: LILAC, fg: FG, muted: MUTED };
 
 export function RangeChart({ rows, domain, refs = [], tick, ticks }: {
   rows: RangeRow[]; domain: [number, number]; refs?: { at: number; label: string }[]; tick: (v: number) => string; ticks: number[];
@@ -148,11 +165,15 @@ export function RangeChart({ rows, domain, refs = [], tick, ticks }: {
           <g key={r.label}>
             <text x={L} y={cy - 18} fontSize="11" fill={FG} fontFamily="var(--font-inter)">{r.label}</text>
             {r.sub ? <text x={W - R} y={cy - 18} textAnchor="end" fontSize="9.5" fill={MUTED} fontFamily="var(--font-jetbrains-mono)">{r.sub}</text> : null}
-            <line x1={x(r.lo)} x2={x(r.hi)} y1={cy} y2={cy} stroke={c} strokeWidth="2" strokeLinecap="round" opacity="0.55" />
-            <line x1={x(r.lo)} x2={x(r.lo)} y1={cy - 4} y2={cy + 4} stroke={c} strokeWidth="1.25" opacity="0.7" />
-            <line x1={x(r.hi)} x2={x(r.hi)} y1={cy - 4} y2={cy + 4} stroke={c} strokeWidth="1.25" opacity="0.7" />
-            <circle cx={x(r.est)} cy={cy} r="5" fill={c} stroke="#0c0c0c" strokeWidth="2" />
-            <text x={x(r.est)} y={cy + 19} textAnchor="middle" fontSize="10" fill={FG} fontFamily="var(--font-jetbrains-mono)">{r.valueLabel}</text>
+            <g className="rv-draw" style={delay(0.15 * i)}>
+              <line x1={x(r.lo)} x2={x(r.hi)} y1={cy} y2={cy} stroke={c} strokeWidth="2" strokeLinecap="round" opacity="0.55" />
+              <line x1={x(r.lo)} x2={x(r.lo)} y1={cy - 4} y2={cy + 4} stroke={c} strokeWidth="1.25" opacity="0.7" />
+              <line x1={x(r.hi)} x2={x(r.hi)} y1={cy - 4} y2={cy + 4} stroke={c} strokeWidth="1.25" opacity="0.7" />
+            </g>
+            <g className="rv-fade" style={delay(0.5 + 0.15 * i)}>
+              <circle cx={x(r.est)} cy={cy} r="5" fill={c} stroke="#0c0c0c" strokeWidth="2" />
+              <text x={x(r.est)} y={cy + 19} textAnchor="middle" fontSize="10" fill={FG} fontFamily="var(--font-jetbrains-mono)">{r.valueLabel}</text>
+            </g>
             <rect x={L} y={cy - 12} width={W - L - R} height={24} fill="transparent">
               <title>{`${r.label}: ${r.valueLabel} (95% range ${tick(r.lo)} to ${tick(r.hi)})${r.sub ? ` · ${r.sub}` : ""}`}</title>
             </rect>
@@ -184,10 +205,10 @@ export function RatioBars({ rows }: { rows: { label: string; value: number }[] }
         return (
           <g key={r.label}>
             <text x={L - 8} y={cy + 4} textAnchor="end" fontSize="11" fill={FG} fontFamily="var(--font-jetbrains-mono)">{r.label}</text>
-            <rect x={x(0)} y={cy - 7} width={x(r.value) - x(0)} height={14} rx="3" fill={FG} fillOpacity="0.75">
+            <rect className="rv-grow" style={delay(0.08 * i)} x={x(0)} y={cy - 7} width={x(r.value) - x(0)} height={14} rx="3" fill={FG} fillOpacity="0.75">
               <title>{`${r.label}: weekend hourly volume ${Math.round(r.value * 100)}% of weekday (medians)`}</title>
             </rect>
-            <text x={x(r.value) + 6} y={cy + 4} fontSize="10.5" fill={FG} fontFamily="var(--font-jetbrains-mono)">{Math.round(r.value * 100)}%</text>
+            <text className="rv-fade" style={delay(0.5 + 0.08 * i)} x={x(r.value) + 6} y={cy + 4} fontSize="10.5" fill={FG} fontFamily="var(--font-jetbrains-mono)">{Math.round(r.value * 100)}%</text>
           </g>
         );
       })}
@@ -207,7 +228,7 @@ export function PastWeekends({ rows }: { rows: [string, number, number][] }) {
     return (
       <div className="relative h-2.5 w-full" aria-hidden="true">
         <div className="absolute inset-y-0 left-1/2 w-px bg-line" />
-        <div className={`absolute inset-y-0 rounded-sm ${v >= 0 ? "bg-lime/80" : "bg-coral/80"}`}
+        <div className={`absolute inset-y-0 rounded-sm ${v >= 0 ? "rv-grow bg-up/80" : "rv-grow-r bg-coral/80"}`}
           style={v >= 0 ? { left: "50%", width: `${w}%` } : { right: "50%", width: `${w}%` }} />
       </div>
     );
@@ -223,13 +244,13 @@ export function PastWeekends({ rows }: { rows: [string, number, number][] }) {
         </tr>
       </thead>
       <tbody>
-        {rows.map(([d, m, g]) => (
-          <tr key={d} className="border-b border-line last:border-b-0">
+        {rows.map(([d, m, g], i) => (
+          <tr key={d} className="border-b border-line last:border-b-0" style={delay(0.03 * i)}>
             <td className="tabular whitespace-nowrap py-2 pr-3 text-muted">{date(d)}</td>
             <td className="w-[22%] py-2 pr-2"><Bar v={m} /></td>
-            <td className={`tabular w-[13%] py-2 pr-3 text-right ${m >= 0 ? "text-lime" : "text-coral"}`}>{signed(m, 2)}%</td>
+            <td className={`tabular w-[13%] py-2 pr-3 text-right ${m >= 0 ? "text-up" : "text-coral"}`}>{signed(m, 2)}%</td>
             <td className="w-[22%] py-2 pr-2"><Bar v={g} /></td>
-            <td className={`tabular w-[13%] py-2 text-right ${g >= 0 ? "text-lime" : "text-coral"}`}>{signed(g, 2)}%</td>
+            <td className={`tabular w-[13%] py-2 text-right ${g >= 0 ? "text-up" : "text-coral"}`}>{signed(g, 2)}%</td>
           </tr>
         ))}
       </tbody>

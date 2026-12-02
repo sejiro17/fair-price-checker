@@ -17,7 +17,7 @@ export function CopyButton({ text, label = "Copy" }: { text: string; label?: str
           setCopied(false);
         }
       }}
-      className="rounded-full border border-line px-3 py-1 font-mono text-[11px] text-muted transition-colors hover:border-[#2e2e2e] hover:text-fg focus-visible:outline focus-visible:outline-1 focus-visible:outline-lime"
+      className="rounded-full border border-line px-3 py-1 font-mono text-[11px] text-muted transition-colors hover:border-[#2e2e2e] hover:text-fg focus-visible:outline focus-visible:outline-1 focus-visible:outline-lilac"
       aria-live="polite"
     >
       {copied ? "Copied" : label}

@@ -14,7 +14,7 @@ const range = (r: Pick<Result, "ci_low" | "ci_high">, f: (x: number) => string) 
 function Step({ n, takeaway, children }: { n: string; takeaway: string; children: React.ReactNode }) {
   return (
     <section className="mt-16 border-t border-line pt-8 md:mt-24">
-      <p className="font-mono text-[11px] tracking-[0.16em] text-muted">{n}</p>
+      <p className="font-mono text-[11px] tracking-[0.16em] text-lilac">{n}</p>
       <h2 className="mt-3 font-serif text-[1.9rem] leading-[1.1] sm:text-4xl">{takeaway}</h2>
       {children}
     </section>
@@ -52,10 +52,10 @@ export default function FindingPage() {
         <ChartFrame
           title="Weekend move vs Monday, one dot per stock-weekend"
           period={RESEARCH_PERIOD}
-          summary={`Scatter of ${points.length} stock-weekends. Weekend move on the horizontal axis, the change from Friday's close to 30 minutes after Monday's open on the vertical. The dashed diagonal marks a move that fully held. Pre-registered slope on moves of 0.5% or more: ${num(F.weekend_slope.estimate)} (95% range ${range(F.weekend_slope, num)}); median share kept ${num(wkFade.estimate)} (${range(wkFade, num)}).`}
+          summary={`Scatter of ${points.length} stock-weekends. Weekend move on the horizontal axis, the change from Friday's close to 30 minutes after Monday's open on the vertical. The dotted diagonal marks a move that fully held. Pre-registered slope on moves of 0.5% or more: ${num(F.weekend_slope.estimate)} (95% range ${range(F.weekend_slope, num)}); median share kept ${num(wkFade.estimate)} (${range(wkFade, num)}).`}
           caption={
             <>
-              {points.length} stock-weekends from 14 stocks. Dots on the grey dotted diagonal kept their whole weekend move. The lime
+              {points.length} stock-weekends from 14 stocks. Dots on the grey dotted diagonal kept their whole weekend move. The lilac
               dashed line is the pre-registered fit, which uses weekend moves of 0.5% or more ({fitted} stock-weekends, brighter dots; lighter dots are
               smaller moves, not used): slope <span className="tabular font-mono text-fg">{num(F.weekend_slope.estimate)}</span> (95%
               range {range(F.weekend_slope, num)}), and the median share of the move still there was{" "}
@@ -122,7 +122,7 @@ export default function FindingPage() {
             ticks={[0, 0.5, 1, 1.5]}
             rows={[
               { label: "Weeknights", sub: "held", est: ntFade.estimate, lo: ntFade.ci_low, hi: ntFade.ci_high, tone: "fg", valueLabel: num(ntFade.estimate) },
-              { label: "Weekends", sub: "faded by about half", est: wkFade.estimate, lo: wkFade.ci_low, hi: wkFade.ci_high, tone: "lime", valueLabel: num(wkFade.estimate) },
+              { label: "Weekends", sub: "faded by about half", est: wkFade.estimate, lo: wkFade.ci_low, hi: wkFade.ci_high, tone: "lilac", valueLabel: num(wkFade.estimate) },
             ]}
           />
         </ChartFrame>
@@ -153,11 +153,11 @@ export default function FindingPage() {
       <section className="mt-16 rounded-2xl border border-line bg-[#0c0c0c] p-6 sm:p-8 md:mt-24">
         <h2 className="font-serif text-3xl">What this means for you</h2>
         <ul className="mt-5 space-y-4 text-[15px] leading-relaxed text-fg/90">
-          <li className="flex gap-3"><span className="font-mono text-lime">1</span><span>After a weekend drop of 1% or more, selling on Sunday has on average got about 1.2% less than the price 30 minutes after Monday&rsquo;s open, across 14 stocks.</span></li>
-          <li className="flex gap-3"><span className="font-mono text-lime">2</span><span>Weekend rallies showed no clear pattern across stocks. On weeknights, moves typically held until the next open.</span></li>
-          <li className="flex gap-3"><span className="font-mono text-lime">3</span><span>These are historical averages, not advice and not a promise. Individual weekends vary widely, fees are not included, and past patterns may not repeat.</span></li>
+          <li className="flex gap-3"><span className="font-mono text-lilac">1</span><span>After a weekend drop of 1% or more, selling on Sunday has on average got about 1.2% less than the price 30 minutes after Monday&rsquo;s open, across 14 stocks.</span></li>
+          <li className="flex gap-3"><span className="font-mono text-lilac">2</span><span>Weekend rallies showed no clear pattern across stocks. On weeknights, moves typically held until the next open.</span></li>
+          <li className="flex gap-3"><span className="font-mono text-lilac">3</span><span>These are historical averages, not advice and not a promise. Individual weekends vary widely, fees are not included, and past patterns may not repeat.</span></li>
         </ul>
-        <Link href="/method" className="mt-7 inline-flex items-center gap-2 font-mono text-xs text-fg underline decoration-line underline-offset-4 hover:decoration-lime">
+        <Link href="/method" className="mt-7 inline-flex items-center gap-2 font-mono text-xs text-fg underline decoration-line underline-offset-4 hover:decoration-lilac">
           How the numbers are made <span aria-hidden="true">&rarr;</span>
         </Link>
       </section>

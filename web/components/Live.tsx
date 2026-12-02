@@ -1,6 +1,8 @@
-import { AssetCard, AssetRow } from "@/components/AssetCard";
+import Link from "next/link";
+import { AssetCard, AssetRow, changeText, toneOf } from "@/components/AssetCard";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { Hero, HeroFrame } from "@/components/Hero";
+import { TickerShell } from "@/components/Motion";
 import { ASSETS, ATTRIBUTION, HEADLINES, STATUS_LABEL, STATUS_LINES } from "@/lib/content";
 import { getLive } from "@/lib/live";
 import { formatClose } from "@/lib/market";
@@ -41,11 +43,44 @@ export async function AssetListLive() {
       <p className="mt-4 font-mono text-[10.5px] text-muted">
         Data provided by{" "}
         <a href={ATTRIBUTION.coingecko} target="_blank" rel="noopener noreferrer"
-          className="text-fg underline decoration-line underline-offset-4 transition-colors hover:decoration-lime">CoinGecko</a>
+          className="text-fg underline decoration-line underline-offset-4 transition-colors hover:decoration-lilac">CoinGecko</a>
       </p>
       <AutoRefresh />
     </section>
   );
+}
+
+/**
+ * Ticker under the header: every token with its change since the last official close. Same request-cached data as the
+ * hero and the list (getLive), so it makes no extra API calls. The list is drawn twice for a seamless loop; the copy is
+ * hidden from screen readers and the keyboard. With reduced motion it does not move and can be scrolled by hand.
+ */
+export async function TickerLive() {
+  const live = await getLive();
+  const items = (copy: boolean) => (
+    <ul className="ticker-list" aria-hidden={copy || undefined}>
+      {live.assets.map((a) => (
+        <li key={a.coinId}>
+          <Link href={`/stock/${a.symbol}`} tabIndex={copy ? -1 : undefined} className="ticker-item">
+            <span className="text-fg">{a.symbol}</span>
+            <span className={`tabular ${toneOf(a.change)}`}>{a.change === null ? "—" : changeText(a.change)}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <TickerShell label="Change since the last official close, all tokens">
+      <div className="ticker-track">
+        {items(false)}
+        {items(true)}
+      </div>
+    </TickerShell>
+  );
+}
+
+export function TickerSkeleton() {
+  return <div className="ticker" aria-busy="true" />;
 }
 
 /** Placeholders while live data loads: the lamp switched off, then quiet rows or cards. */

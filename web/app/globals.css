@@ -5,8 +5,9 @@
   --color-fg: #ededed;
   --color-muted: #8a8a8a;
   --color-line: #1f1f1f;
-  --color-lime: #b4f06e;
-  --color-coral: #f08a7a;
+  --color-lilac: #c4b0ff; /* brand accent: links, lamp, highlights, chart accents. Never means "up". */
+  --color-up: #b4f06e; /* price rises only */
+  --color-coral: #f08a7a; /* price drops only */
   --font-serif: var(--font-instrument-serif);
   --font-sans: var(--font-inter);
   --font-mono: var(--font-jetbrains-mono);
@@ -46,7 +47,7 @@ body::after {
 }
 
 ::selection {
-  background: #b4f06e;
+  background: #c4b0ff;
   color: #0a0a0a;
 }
 
@@ -65,12 +66,12 @@ body::after {
   inset: 0;
 }
 .lamp-glow .halo {
-  background: radial-gradient(closest-side, rgb(180 240 110 / 0.55), rgb(180 240 110 / 0.12) 55%, transparent 100%);
+  background: radial-gradient(closest-side, rgb(196 176 255 / 0.6), rgb(196 176 255 / 0.14) 55%, transparent 100%);
   filter: blur(6px);
 }
 .lamp-glow .cone {
   top: 0;
-  background: radial-gradient(ellipse 50% 100% at 50% 0%, rgb(180 240 110 / 0.3), rgb(180 240 110 / 0.07) 60%, transparent 100%);
+  background: radial-gradient(ellipse 50% 100% at 50% 0%, rgb(196 176 255 / 0.32), rgb(196 176 255 / 0.08) 60%, transparent 100%);
   clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%);
 }
 .lamp-glow .grain {
@@ -84,19 +85,25 @@ body::after {
   mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 85%);
 }
 
-[data-status="open"] .lamp-glow { opacity: 1; animation: breathe 7s ease-in-out infinite; }
-[data-status="weeknight"] .lamp-glow { opacity: 0.4; }
+/* Open: full light, gently pulsing. Weeknight: dimmer and still. Weekend and holidays: off, with the old flicker. */
+[data-status="open"] .lamp-glow { opacity: 1; animation: pulse 5s ease-in-out infinite; }
+[data-status="open"] .lamp-glow .halo { animation: halo 5s ease-in-out infinite; }
+[data-status="weeknight"] .lamp-glow { opacity: 0.38; }
 [data-status="weekend"] .lamp-glow,
 [data-status="holiday"] .lamp-glow { opacity: 0; animation: flicker 7.5s steps(1, end) infinite; }
 
-[data-status="open"] .lamp-bulb { fill: #b4f06e; opacity: 1; }
-[data-status="weeknight"] .lamp-bulb { fill: #b4f06e; opacity: 0.45; }
+[data-status="open"] .lamp-bulb { fill: #c4b0ff; opacity: 1; }
+[data-status="weeknight"] .lamp-bulb { fill: #c4b0ff; opacity: 0.45; }
 [data-status="weekend"] .lamp-bulb,
 [data-status="holiday"] .lamp-bulb { fill: #2a2a2a; opacity: 1; }
 
-@keyframes breathe {
+@keyframes pulse {
   0%, 100% { opacity: 1; }
-  50% { opacity: 0.88; }
+  50% { opacity: 0.74; }
+}
+@keyframes halo {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
 }
 
 /* Off: dark most of the time, with a brief, faint flicker every few seconds. */
@@ -109,10 +116,103 @@ body::after {
 }
 
 .status-dot { transition: background-color 1s ease, box-shadow 1s ease; }
-[data-status="open"] .status-dot { background: #b4f06e; box-shadow: 0 0 10px rgb(180 240 110 / 0.7); }
-[data-status="weeknight"] .status-dot { background: rgb(180 240 110 / 0.45); }
+[data-status="open"] .status-dot { background: #c4b0ff; box-shadow: 0 0 10px rgb(196 176 255 / 0.75); }
+[data-status="weeknight"] .status-dot { background: rgb(196 176 255 / 0.45); }
 [data-status="weekend"] .status-dot,
 [data-status="holiday"] .status-dot { background: #3a3a3a; }
+
+/* ---- Faint lilac glow behind the homepage hero (centred on the lamp) ---- */
+
+.hero-glow {
+  position: absolute;
+  inset: -1rem -1.25rem 0;
+  z-index: -1;
+  pointer-events: none;
+  /* closest-side: the glow fades to nothing before it reaches any edge of its box, so no hard edges show */
+  background: radial-gradient(closest-side at 50% 36%, rgb(196 176 255 / 0.14), rgb(196 176 255 / 0.05) 55%, transparent);
+  transition: opacity 1.2s ease;
+}
+@media (min-width: 768px) {
+  .hero-glow { background: radial-gradient(closest-side at 26% 50%, rgb(196 176 255 / 0.12), rgb(196 176 255 / 0.04) 55%, transparent); }
+}
+[data-status="weekend"] .hero-glow,
+[data-status="holiday"] .hero-glow { opacity: 0.55; }
+
+/* ---- Live ticker ---- */
+
+.ticker {
+  position: relative;
+  height: 2.375rem;
+  margin-bottom: 1rem;
+  overflow: hidden;
+  border-block: 1px solid #1f1f1f;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+}
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker 90s linear infinite;
+}
+.ticker:hover .ticker-track,
+.ticker:focus-within .ticker-track,
+.ticker[data-paused] .ticker-track { animation-play-state: paused; }
+.ticker-list { display: flex; flex-shrink: 0; }
+.ticker-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  height: 2.25rem;
+  padding-inline: 1.1rem;
+  font-family: var(--font-jetbrains-mono), monospace;
+  font-size: 11.5px;
+  white-space: nowrap;
+  transition: background-color 0.2s ease;
+}
+.ticker-item:hover { background: rgb(196 176 255 / 0.08); }
+.ticker-item:focus-visible { outline: 1px solid #c4b0ff; outline-offset: -1px; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+
+/* ---- Live prices: a brief tint when a refresh brings a new value ---- */
+
+.flash-up { animation: flash-up 1.6s ease-out; border-radius: 4px; }
+.flash-down { animation: flash-down 1.6s ease-out; border-radius: 4px; }
+@keyframes flash-up { from { color: #b4f06e; background-color: rgb(180 240 110 / 0.16); } }
+@keyframes flash-down { from { color: #f08a7a; background-color: rgb(240 138 122 / 0.16); } }
+
+/* ---- Charts: one-time entrance (see Reveal). Nothing is hidden unless motion is allowed and the chart started off screen. ---- */
+
+.rv-grow { transform-box: fill-box; transform-origin: left center; }
+.rv-grow-r { transform-box: fill-box; transform-origin: right center; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal="armed"] .rv-fade { opacity: 0; }
+  [data-reveal="armed"] .rv-draw { clip-path: inset(-10px 100% -10px -10px); }
+  [data-reveal="armed"] :is(.rv-grow, .rv-grow-r) { transform: scaleX(0); }
+  [data-reveal="play"] .rv-fade { animation: rv-fade 0.6s ease-out var(--d, 0s) both; }
+  [data-reveal="play"] .rv-draw { animation: rv-draw 1s cubic-bezier(0.3, 0.7, 0.2, 1) var(--d, 0s) both; }
+  [data-reveal="play"] :is(.rv-grow, .rv-grow-r) { animation: rv-grow 0.8s cubic-bezier(0.3, 0.7, 0.2, 1) var(--d, 0s) both; }
+}
+@keyframes rv-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes rv-draw { from { clip-path: inset(-10px 100% -10px -10px); } to { clip-path: inset(-10px -10px -10px -10px); } }
+@keyframes rv-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ---- Hover and tap states ---- */
+
+.card-lift { transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
+@media (hover: hover) {
+  .card-lift:hover { border-color: rgb(196 176 255 / 0.35); box-shadow: 0 12px 32px -20px rgb(196 176 255 / 0.5); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card-lift:hover { transform: translateY(-2px); }
+}
+.card-lift:active { border-color: rgb(196 176 255 / 0.5); transform: none; }
+.row-tap { transition: background-color 0.2s ease; }
+.row-tap:active { background: rgb(196 176 255 / 0.08); }
+@media (hover: hover) {
+  .row-tap:hover { background: rgb(196 176 255 / 0.04); }
+}
+
+/* ---- Reduced motion: no movement anywhere ---- */
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -121,4 +221,7 @@ body::after {
     animation: none !important;
     transition: none !important;
   }
+  /* the ticker stands still and can be scrolled by hand; the looping copy is not needed */
+  .ticker { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+  .ticker-list[aria-hidden] { display: none; }
 }

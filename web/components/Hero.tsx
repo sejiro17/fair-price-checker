@@ -27,7 +27,8 @@ const clock = (tz: string, ms: number) =>
  */
 export function HeroFrame({ status, label, children }: { status: Status; label: string; children: ReactNode }) {
   return (
-    <section data-status={status} className="relative grid items-end gap-4 pt-1 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16 md:pt-12">
+    <section data-status={status} className="relative isolate grid items-end gap-4 pt-1 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16 md:pt-12">
+      <div className="hero-glow" aria-hidden="true" />
       <div className="mx-auto aspect-[200/360] h-[30svh] max-h-64 md:h-auto md:max-h-none md:w-60">
         <Lamp className="h-full w-full" />
       </div>

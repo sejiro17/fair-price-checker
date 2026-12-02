@@ -5,6 +5,7 @@ import { Suspense, type ReactNode } from "react";
 import { changeText, EtfPill, money, toneOf } from "@/components/AssetCard";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { CopyButton } from "@/components/CopyButton";
+import { Flash, Reveal } from "@/components/Motion";
 import { Unavailable } from "@/components/Live";
 import { getPools } from "@/lib/coingecko";
 import {
@@ -46,7 +47,7 @@ function Attribution({ children }: { children: ReactNode }) {
   return <p className="mt-3 font-mono text-[10.5px] text-muted">{children}</p>;
 }
 
-const linkCls = "text-fg underline decoration-line underline-offset-4 transition-colors hover:decoration-lime";
+const linkCls = "text-fg underline decoration-line underline-offset-4 transition-colors hover:decoration-lilac";
 
 /** Header: live price, change since the token's own last official close, status context line, weekend line. */
 async function HeaderLive({ asset }: { asset: Asset }) {
@@ -59,7 +60,7 @@ async function HeaderLive({ asset }: { asset: Asset }) {
     <div data-status={status}>
       {!live.pricesOk ? <div className="mt-6"><Unavailable /></div> : null}
       <p className="mt-7 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">Price across venues &middot; CoinGecko</p>
-      <p className="tabular mt-2 font-mono text-5xl leading-none tracking-tight sm:text-6xl">{a.price === null ? "—" : money(a.price)}</p>
+      <p className="tabular mt-2 font-mono text-5xl leading-none tracking-tight sm:text-6xl"><Flash value={a.price}>{a.price === null ? "—" : money(a.price)}</Flash></p>
       <p className="mt-3 font-mono text-xs text-muted">
         <span className={`tabular text-base ${toneOf(a.change)}`}>{a.change === null ? "—" : changeText(a.change)}</span>{" "}
         {a.change === null && a.price !== null ? "last close unavailable" : `since ${formatClose(lastClose)}`}
@@ -176,9 +177,9 @@ function PastWeekendsBlock({ asset }: { asset: Asset }) {
         Each row: the token&rsquo;s move from Friday&rsquo;s close to Sunday 20:00 UTC, and where it stood 30 minutes after
         Monday&rsquo;s open, both against Friday&rsquo;s close. The {rows.length} most recent weekends in the research, newest first.
       </p>
-      <div className="mt-3 overflow-x-auto" role="region" aria-label={`Past weekends for ${asset.symbol}`}>
+      <Reveal className="mt-3 overflow-x-auto" role="region" aria-label={`Past weekends for ${asset.symbol}`}>
         <PastWeekends rows={rows} />
-      </div>
+      </Reveal>
       <p className="mt-3 text-[13px] leading-relaxed text-muted">
         {asset.type === "etf"
           ? "Shown for reference only. No weekend finding is claimed for ETFs."
@@ -271,7 +272,7 @@ async function StockBody({ params }: { params: PageProps<"/stock/[symbol]">["par
 export default function StockPage({ params }: PageProps<"/stock/[symbol]">) {
   return (
     <article className="pt-6 md:pt-10">
-      <Link href="/" className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted hover:text-fg">&larr; All tokens</Link>
+      <Link href="/" className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted transition-colors hover:text-lilac">&larr; All tokens</Link>
       <Suspense fallback={box("h-64")}>
         <StockBody params={params} />
       </Suspense>

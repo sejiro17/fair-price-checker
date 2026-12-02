@@ -17,6 +17,8 @@ Without a key the site still works and shows a calm "Live data temporarily unava
   numbers, with ranges and sample sizes, to `web/data/*.json`, and checks that every sentence it exports appears
   word for word in `findings_summary.md`. Rerun it after any change to the findings. It never reads `data/validation/`.
   After rerunning it, restart `npm run dev`: the dev server does not reload changed JSON files.
+  If a change to `app/globals.css` does not show up even after a restart, stop the dev server, delete `.next/dev`
+  (Turbopack's dev cache, rebuilt automatically) and start it again.
 - Status headlines (`lib/content.ts`) are claim-free on purpose; any claim lives in the context lines, which come from
   `findings_summary.md`.
 
