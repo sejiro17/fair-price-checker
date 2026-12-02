@@ -38,6 +38,14 @@ export type WeekendLine = { text: string; detail: string | null; kind: "drop" | 
 
 const pct = (x: number, dp = 2) => `${(x * 100).toFixed(dp).replace("-", "−")}%`;
 
+/** Range and sample for a Primary 2 result, as the app rule requires next to the line. */
+export function resultDetail(r: Result) {
+  return `Average ${pct(r.estimate)} (95% range ${pct(r.ci_low)} to ${pct(r.ci_high)}) · ${r.n} stock-weekends, ${r.periods} weekends · ${FINDINGS.period}`;
+}
+
+/** The headline number, rounded as in findings_summary.md ("about 1.2%"). */
+export const DROP_NUMBER = `${(FINDINGS.weekend_drop.estimate * 100).toFixed(1)}%`;
+
 /** The live weekend line for a stock, from its move since the last official close. Never for ETFs. */
 export function weekendLine(asset: Asset, change: number | null): WeekendLine | null {
   if (asset.type !== "stock" || change === null) return null;
@@ -45,12 +53,12 @@ export function weekendLine(asset: Asset, change: number | null): WeekendLine | 
   if (change <= -t) {
     const r = FINDINGS.weekend_drop;
     return { kind: "drop", text: LINES.weekend_drop,
-      detail: `Average ${pct(r.estimate)} (95% range ${pct(r.ci_low)} to ${pct(r.ci_high)}) · ${r.n} stock-weekends, ${r.periods} weekends · ${FINDINGS.period}` };
+      detail: resultDetail(r) };
   }
   if (change >= t) {
     const r = FINDINGS.weekend_rally;
     return { kind: "rally", text: LINES.weekend_rally,
-      detail: `Average ${pct(r.estimate)} (95% range ${pct(r.ci_low)} to ${pct(r.ci_high)}) · ${r.n} stock-weekends, ${r.periods} weekends · ${FINDINGS.period}` };
+      detail: resultDetail(r) };
   }
   return { kind: "small", text: LINES.weekend_small, detail: null };
 }

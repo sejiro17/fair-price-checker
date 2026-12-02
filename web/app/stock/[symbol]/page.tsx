@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { changeText, EtfPill, money } from "@/components/AssetCard";
+import { changeText, EtfPill, money, toneOf } from "@/components/AssetCard";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { Unavailable } from "@/components/Live";
 import { ASSETS, findAsset, STATUS_LABEL, weekendLine, type Asset } from "@/lib/content";
@@ -22,7 +22,7 @@ async function StockLive({ asset }: { asset: Asset }) {
   const live = await getLive([asset]);
   const a = live.assets[0];
   const line = live.state.status === "weekend" ? weekendLine(a, a.change) : null;
-  const tone = a.change === null ? "text-muted" : a.change > 0 ? "text-lime" : a.change < 0 ? "text-coral" : "text-fg";
+  const tone = toneOf(a.change);
   return (
     <div className="mt-10" data-status={live.state.status}>
       {!live.pricesOk ? <div className="mb-8"><Unavailable /></div> : null}

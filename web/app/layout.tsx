@@ -18,9 +18,9 @@ export const viewport: Viewport = { themeColor: "#0a0a0a" };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
-      <body className="min-h-dvh">
-        <div className="mx-auto flex min-h-dvh max-w-6xl flex-col px-5 sm:px-8">
-          <header className="flex items-center justify-between py-6">
+      <body>
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <header className="flex items-center justify-between py-5 md:py-6">
             <Link href="/" className="flex items-center gap-2.5" aria-label="Lightout, home">
               <LogoMark className="h-6 w-auto" />
               <span className="font-serif text-2xl leading-none tracking-tight">Lightout</span>
@@ -31,9 +31,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             </nav>
           </header>
 
-          <main className="flex-1">{children}</main>
+          <main>{children}</main>
 
-          <footer className="mt-24 border-t border-line py-8 font-mono text-[11px] tracking-wide text-muted">
+          <footer className="mt-12 border-t border-line py-8 md:mt-16 font-mono text-[11px] tracking-wide text-muted">
             Historical averages, not investment advice. Data: CoinGecko.
           </footer>
         </div>

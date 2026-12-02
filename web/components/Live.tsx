@@ -1,7 +1,6 @@
-import { AssetCard } from "@/components/AssetCard";
+import { AssetCard, AssetRow } from "@/components/AssetCard";
 import { AutoRefresh } from "@/components/AutoRefresh";
-import { Hero } from "@/components/Hero";
-import { Lamp } from "@/components/Lamp";
+import { Hero, HeroFrame } from "@/components/Hero";
 import { ASSETS, HEADLINES, STATUS_LABEL, STATUS_LINES } from "@/lib/content";
 import { getLive } from "@/lib/live";
 import { formatClose } from "@/lib/market";
@@ -16,41 +15,50 @@ export function Unavailable() {
   );
 }
 
-/** Home page: everything that depends on the current time and live prices. */
-export async function HomeLive() {
+/** Lamp, status headline and clocks. */
+export async function HeroLive() {
   const live = await getLive();
-  const closeLabel = formatClose(live.state.lastClose);
+  return <Hero initial={live.state} copy={copy} />;
+}
+
+/** The token list: cards from 768px up, compact rows on phones. */
+export async function AssetListLive() {
+  const live = await getLive();
+  const { status, lastClose } = live.state;
   return (
-    <>
-      <Hero initial={live.state} copy={copy} />
-      <section className="mt-20" aria-labelledby="assets-title">
-        <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-4">
-          <h2 id="assets-title" className="font-serif text-3xl">Tokenized stocks</h2>
-          <p className="font-mono text-[11px] text-muted">Change since each token&rsquo;s own last official close</p>
-        </div>
-        {!live.pricesOk ? <div className="mb-6"><Unavailable /></div> : null}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {live.assets.map((a) => <AssetCard key={a.coinId} asset={a} status={live.state.status} closeLabel={closeLabel} />)}
-        </div>
-      </section>
+    <section className="mt-14 md:mt-20" aria-labelledby="assets-title">
+      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line pb-4 md:mb-6">
+        <h2 id="assets-title" className="font-serif text-3xl">Tokenized stocks</h2>
+        <p className="tabular font-mono text-[11px] text-muted">Change since the last official close: {formatClose(lastClose)}</p>
+      </div>
+      {!live.pricesOk ? <div className="my-4 md:mb-6 md:mt-0"><Unavailable /></div> : null}
+      <ul className="md:hidden">
+        {live.assets.map((a) => <AssetRow key={a.coinId} asset={a} status={status} commonClose={lastClose} />)}
+      </ul>
+      <div className="hidden gap-4 md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {live.assets.map((a) => <AssetCard key={a.coinId} asset={a} status={status} commonClose={lastClose} />)}
+      </div>
       <AutoRefresh />
-    </>
+    </section>
   );
 }
 
-/** Shown while live data loads: the lamp switched off and quiet placeholder cards. */
-export function HomeSkeleton() {
+/** Placeholders while live data loads: the lamp switched off, then quiet rows or cards. */
+export function HeroSkeleton() {
   return (
-    <div aria-busy="true">
-      <section data-status="holiday" className="grid items-end gap-10 pt-6 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16 md:pt-12">
-        <div className="mx-auto w-40 sm:w-48 md:w-60"><Lamp className="w-full" /></div>
-        <div className="pb-2">
-          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted">Checking the market</p>
-          <div className="mt-5 h-14 max-w-md rounded bg-[#121212] md:h-20" />
-          <div className="mt-10 h-28 border-t border-line" />
-        </div>
-      </section>
-      <div className="mt-20 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <HeroFrame status="holiday" label="Checking the market">
+      <div className="mt-4 h-12 max-w-md rounded bg-[#121212] md:mt-5 md:h-20" />
+      <div className="mt-6 h-24 border-t border-line md:mt-10 md:h-28" />
+    </HeroFrame>
+  );
+}
+
+export function ListSkeleton() {
+  return (
+    <div className="mt-14 md:mt-20" aria-busy="true">
+      <div className="h-12 border-b border-line" />
+      <ul className="md:hidden">{ASSETS.map((a) => <li key={a.coinId} className="h-[62px] border-b border-line" />)}</ul>
+      <div className="mt-6 hidden gap-4 md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {ASSETS.map((a) => <div key={a.coinId} className="h-40 rounded-2xl border border-line bg-[#0c0c0c]" />)}
       </div>
     </div>

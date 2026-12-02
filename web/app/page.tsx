@@ -1,10 +1,17 @@
 import { Suspense } from "react";
-import { HomeLive, HomeSkeleton } from "@/components/Live";
+import { FindingCard } from "@/components/FindingCard";
+import { AssetListLive, HeroLive, HeroSkeleton, ListSkeleton } from "@/components/Live";
 
 export default function Home() {
   return (
-    <Suspense fallback={<HomeSkeleton />}>
-      <HomeLive />
-    </Suspense>
+    <>
+      <Suspense fallback={<HeroSkeleton />}>
+        <HeroLive />
+      </Suspense>
+      <FindingCard />
+      <Suspense fallback={<ListSkeleton />}>
+        <AssetListLive />
+      </Suspense>
+    </>
   );
 }
