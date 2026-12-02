@@ -98,7 +98,7 @@ After a weekend rally of 1% or more in the five most volatile stocks (MSTRx, CRC
 
   | Status | When (New York time) | Draft context line | Backed by |
   |---|---|---|---|
-  | **Market open** | Trading days, 09:30 to 16:00 | "Real market open: token tracks the share (validated against official closes, median gap 0.13%)." | Validation: median gap 0.13% at the official close, **5 assets only**. Not analysed during the trading day. |
+  | **Market open** | Trading days, 09:30 to 16:00 | "Tokens track the real shares (validated against official closes, median gap 0.13%)." | Validation: median gap 0.13% at the official close, **5 assets only**. Not analysed during the trading day. |
   | **Weeknight** | Close on Mon to Thu, to the next morning's open | "Past weeknight moves in tokenized stocks have typically held until the next morning's open." | Weeknight results for the 14 stocks: median share kept 1.03 (0.85 to 1.18), 264 nights. |
   | **Weekend** | Friday's close to Monday's open | Depends on the token's weekend move so far, measured against its own Friday close. See the live weekend lines below. | Primary 2 for the 14 stocks. |
 
@@ -114,7 +114,7 @@ After a weekend rally of 1% or more in the five most volatile stocks (MSTRx, CRC
 
   - **Measured from Sunday 20:00 UTC only.** A line shown at another weekend hour uses a result measured at Sunday 20:00 UTC.
   - **The fade figure ("about half remained", 0.48, 0.16 to 0.78) moves to the Weekend Finding page** as background. It is not a live line.
-  - **Closed (2 Dec 2026): the "Market open" status line is kept, and it states its evidence:** "Real market open: token tracks the share (validated against official closes, median gap 0.13%)." The evidence is the validation (`validation.md`), not a primary result, and the line says so.
+  - **Closed (2 Dec 2026): the "Market open" status line is kept, and it states its evidence:** "Tokens track the real shares (validated against official closes, median gap 0.13%)." The evidence is the validation (`validation.md`), not a primary result, and the line says so.
 
 ## What the app will and will not say
 

@@ -4,7 +4,9 @@ Run from the project folder:  .venv/bin/python scripts/export_site_data.py
 Reads committed results (results/, findings_summary.md, validation.md, liquidity_check.md) and the Solana mint
 addresses from data/raw/history/selection.json (public addresses saved by scripts/select_stocks.py).
 Never reads data/validation/.
-Writes web/data/assets.json and web/data/findings.json: summary numbers only, each with its range and sample size.
+Writes web/data/assets.json and web/data/findings.json (summary numbers, each with its range and sample size), and
+web/data/weekends.json and web/data/nights.json (per asset-weekend and asset-night: the move m and next-open gap g, in %
+only, never prices). Rerun after any change to the results.
 Every sentence exported is checked to appear word for word in findings_summary.md, so the site cannot drift.
 """
 
@@ -23,7 +25,7 @@ NAMES = {"NVDA": "NVIDIA", "TSLA": "Tesla", "COIN": "Coinbase", "AAPL": "Apple",
          "QQQ": "Nasdaq-100 ETF"}
 
 LINES = {
-    "status_open": "Real market open: token tracks the share (validated against official closes, median gap 0.13%).",
+    "status_open": "Tokens track the real shares (validated against official closes, median gap 0.13%).",
     "status_weeknight": "Past weeknight moves in tokenized stocks have typically held until the next morning's open.",
     "weekend_drop": "After past weekend drops this big, Sunday sellers got on average about 1.2% less than the price "
                     "30 minutes after Monday's open.",
@@ -42,6 +44,37 @@ def result(path, **match):
     return {"estimate": float(r["estimate"]), "ci_low": float(r["ci_low"]), "ci_high": float(r["ci_high"]),
             "n": int(r["n_asset_nights"] if nights else r["n_asset_weekends"]),
             "periods": int(r["n_nights"] if nights else r["n_weekends"]), "unit": "nights" if nights else "weekends"}
+
+
+def moves(panel, date_col):
+    """Included rows only, PFEx excluded: {symbol: [[date, m %, g %], ...]} oldest first. Percentages, never prices."""
+    used = panel[panel["included"] & (panel["stock_ticker"] != "PFE")].sort_values(date_col)
+    rows = {}
+    for r in used.itertuples():
+        rows.setdefault(r.token_symbol, []).append([getattr(r, date_col), round(100 * r.m, 3), round(100 * r.g, 3)])
+    return json.dumps({"period": "Jul 2025 to Nov 2026", "unit": "%", "rows": rows}, separators=(",", ":"))
+
+
+def comparison(measure):
+    df = pd.read_csv(ROOT / "results" / "weeknights" / "comparison.csv")
+    r = df[(df["group"] == "all stocks") & (df["measure"] == measure)].iloc[0]
+    return {"night": float(r["night"]), "weekend": float(r["weekend"]), "difference": float(r["difference"]),
+            "ci_low": float(r["ci_low"]), "ci_high": float(r["ci_high"]), "n_weeks": int(r["n_weeks"])}
+
+
+def drop_split():
+    df = pd.read_csv(ROOT / "results" / "freeze" / "drop_side_split.csv").set_index("set")
+    return {s: {"estimate": float(df.loc[s, "estimate"]), "ci_low": float(df.loc[s, "ci_low"]),
+                "ci_high": float(df.loc[s, "ci_high"]), "n": int(df.loc[s, "n_asset_weekends"]),
+                "periods": int(df.loc[s, "n_weekends"])} for s in ("discovery", "test")}
+
+
+def official_check():
+    """Headline re-run with official close/open on the 4 stocks checked (findings_summary.md, Validation)."""
+    for text in ("the drop-side shortfall was 1.20% using token prices and 1.13% using the official close and open",
+                 "These 4 stocks make up 22 of the headline's 92 stock-weekends"):
+        assert text in SUMMARY, text
+    return {"token": 0.0120, "official": 0.0113, "stocks": ["TSLA", "NVDA", "AAPL", "MSTR"], "n": 22, "of": 92}
 
 
 def weekend_volume():
@@ -84,8 +117,16 @@ def main():
                        "asset_days": 1746, "source": "validation.md"},
         "threshold": 0.01,
         "weekend_volume": weekend_volume(),
+        "weekend_slope": result("results/v2_1/primary.csv", group="all stocks", measure="slope_b"),
+        "weeknight_slope": result("results/weeknights/primary.csv", group="all stocks", set="all", measure="slope_b"),
+        "night_vs_weekend_fade": comparison("median_g_over_m"),
+        "drop_split": drop_split(),
+        "official_check": official_check(),
     }
     OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "weekends.json").write_text(moves(panel, "saturday") + "\n")
+    nights = pd.read_csv(ROOT / "results" / "weeknights" / "night_panel.csv")
+    (OUT / "nights.json").write_text(moves(nights, "night") + "\n")
     (OUT / "assets.json").write_text(json.dumps(assets, indent=2) + "\n")
     (OUT / "findings.json").write_text(json.dumps(findings, indent=2) + "\n")
     print(f"Wrote {len(assets)} assets and findings to {OUT.relative_to(ROOT)}")

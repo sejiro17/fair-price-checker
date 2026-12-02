@@ -2,7 +2,7 @@
   "source": "findings_summary.md (frozen 1 Dec 2026, additions 2 Dec 2026)",
   "period": "Jul 2025 to Nov 2026",
   "lines": {
-    "status_open": "Real market open: token tracks the share (validated against official closes, median gap 0.13%).",
+    "status_open": "Tokens track the real shares (validated against official closes, median gap 0.13%).",
     "status_weeknight": "Past weeknight moves in tokenized stocks have typically held until the next morning's open.",
     "weekend_drop": "After past weekend drops this big, Sunday sellers got on average about 1.2% less than the price 30 minutes after Monday's open.",
     "weekend_rally": "Past weekend rallies this big showed no clear pattern across stocks.",
@@ -61,5 +61,57 @@
     "measure": "median weekend hourly volume / median weekday hourly volume, biggest Solana pool per token",
     "window_end": "1 Dec 2026",
     "source": "liquidity_check.md"
+  },
+  "weekend_slope": {
+    "estimate": 0.48222936074522005,
+    "ci_low": 0.20253818410036883,
+    "ci_high": 0.8423877950958899,
+    "n": 484,
+    "periods": 72,
+    "unit": "weekends"
+  },
+  "weeknight_slope": {
+    "estimate": 1.0799483807608983,
+    "ci_low": 0.9688147864932537,
+    "ci_high": 1.2000647904347415,
+    "n": 1528,
+    "periods": 264,
+    "unit": "nights"
+  },
+  "night_vs_weekend_fade": {
+    "night": 1.0257538235504837,
+    "weekend": 0.4816103379391156,
+    "difference": 0.544143485611368,
+    "ci_low": 0.20321400291502462,
+    "ci_high": 0.9039166411227945,
+    "n_weeks": 73
+  },
+  "drop_split": {
+    "discovery": {
+      "estimate": 0.009803300469554672,
+      "ci_low": 0.0012320722833120163,
+      "ci_high": 0.017634143552691734,
+      "n": 66,
+      "periods": 23
+    },
+    "test": {
+      "estimate": 0.015932667611501847,
+      "ci_low": 0.007981809553009785,
+      "ci_high": 0.02359063525429713,
+      "n": 26,
+      "periods": 6
+    }
+  },
+  "official_check": {
+    "token": 0.012,
+    "official": 0.0113,
+    "stocks": [
+      "TSLA",
+      "NVDA",
+      "AAPL",
+      "MSTR"
+    ],
+    "n": 22,
+    "of": 92
   }
 }

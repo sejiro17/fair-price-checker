@@ -13,6 +13,8 @@ import {
 import { getCosts } from "@/lib/jupiter";
 import { getLive } from "@/lib/live";
 import { formatClose } from "@/lib/market";
+import { PastWeekends } from "@/components/charts";
+import { pastWeekends, RESEARCH_PERIOD } from "@/lib/research";
 
 export function generateStaticParams() {
   return ASSETS.map((a) => ({ symbol: a.symbol }));
@@ -56,7 +58,8 @@ async function HeaderLive({ asset }: { asset: Asset }) {
   return (
     <div data-status={status}>
       {!live.pricesOk ? <div className="mt-6"><Unavailable /></div> : null}
-      <p className="tabular mt-7 font-mono text-5xl leading-none tracking-tight sm:text-6xl">{a.price === null ? "—" : money(a.price)}</p>
+      <p className="mt-7 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">Price across venues &middot; CoinGecko</p>
+      <p className="tabular mt-2 font-mono text-5xl leading-none tracking-tight sm:text-6xl">{a.price === null ? "—" : money(a.price)}</p>
       <p className="mt-3 font-mono text-xs text-muted">
         <span className={`tabular text-base ${toneOf(a.change)}`}>{a.change === null ? "—" : changeText(a.change)}</span>{" "}
         {a.change === null && a.price !== null ? "last close unavailable" : `since ${formatClose(lastClose)}`}
@@ -115,10 +118,13 @@ async function CostsLive({ asset }: { asset: Asset }) {
           </tbody>
         </table>
       </div>
-      <p className="mt-3 max-w-2xl text-[13px] leading-relaxed text-muted">
-        Effective cost against Jupiter&rsquo;s current price of <span className="tabular font-mono text-fg">{money(data.price)}</span>,
-        trading with USDC on Solana. A negative figure means the quote was slightly better than that price. Quotes include
-        DEX fees, but not Solana network fees or slippage beyond the quote. Updated every minute.
+      <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
+        Live Solana price &middot; Jupiter <span className="tabular ml-1 normal-case tracking-normal text-fg">{money(data.price)}</span>
+      </p>
+      <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-muted">
+        Costs are measured against this price, trading with USDC on Solana. It can differ slightly from the price above,
+        which CoinGecko combines across chains and venues. A negative figure means the quote was slightly better than this
+        price. Quotes include DEX fees, but not Solana network fees or slippage beyond the quote. Updated every minute.
       </p>
     </>
   );
@@ -156,6 +162,28 @@ async function PoolsLive({ asset }: { asset: Asset }) {
         On-chain data provided by <a href={ATTRIBUTION.geckoterminal} target="_blank" rel="noopener noreferrer" className={linkCls}>GeckoTerminal</a>
         {" · "}pools paired with USDC, USDT or SOL, by liquidity; updated every 5 minutes
       </Attribution>
+    </>
+  );
+}
+
+/** The token's own past weekends (frozen research data, percentages only), most recent first. */
+function PastWeekendsBlock({ asset }: { asset: Asset }) {
+  const rows = pastWeekends(asset.symbol, 20);
+  if (rows.length === 0) return <p className="mt-4 font-mono text-xs text-muted">No weekends for this token in the research period.</p>;
+  return (
+    <>
+      <p className="mt-4 max-w-2xl text-[13px] leading-relaxed text-muted">
+        Each row: the token&rsquo;s move from Friday&rsquo;s close to Sunday 20:00 UTC, and where it stood 30 minutes after
+        Monday&rsquo;s open, both against Friday&rsquo;s close. The {rows.length} most recent weekends in the research, newest first.
+      </p>
+      <div className="mt-3 overflow-x-auto" role="region" aria-label={`Past weekends for ${asset.symbol}`}>
+        <PastWeekends rows={rows} />
+      </div>
+      <p className="mt-3 text-[13px] leading-relaxed text-muted">
+        {asset.type === "etf"
+          ? "Shown for reference only. No weekend finding is claimed for ETFs."
+          : "Individual weekends vary; the finding is about averages across 14 stocks."}
+      </p>
     </>
   );
 }
@@ -223,6 +251,10 @@ async function StockBody({ params }: { params: PageProps<"/stock/[symbol]">["par
 
       <Section title="Solana on-chain market" kicker="Top pools">
         <Suspense fallback={box("h-56")}><PoolsLive asset={asset} /></Suspense>
+      </Section>
+
+      <Section title={`Past weekends for ${asset.symbol}`} kicker={RESEARCH_PERIOD}>
+        <PastWeekendsBlock asset={asset} />
       </Section>
 
       <Section title="Weekend liquidity">
