@@ -42,6 +42,22 @@ After a weekend rally of 1% or more in the five most volatile stocks (MSTRx, CRC
 - Sample: 98 stock-weekends from 54 weekends.
 - For the other nine stocks there was no such overpay (−0.10%; −1.45% to 1.07%). For all 14 stocks together the interval includes 0 (1.00%; −0.05% to 1.92%).
 
+## Validation
+
+*Added 2 Dec 2026. The findings above are unchanged.* Full detail: `validation.md`.
+
+- **The reference price is validated.** We compared the token price at the official close hour with Nasdaq's official close for TSLA, NVDA, AAPL, MSTR and SPY over 1,746 asset-days. The median gap was **0.13%** and the 95th percentile was **0.54%**. Both are inside the pass rule set before the check (under 0.25% and under 1.0%) and far below the 1.2% headline effect.
+- **The headline held with official prices on the 4 stocks we could check.** For TSLA, NVDA, AAPL and MSTR, the drop-side shortfall was 1.20% using token prices and 1.13% using the official close and open, and both intervals exclude 0. These 4 stocks make up 22 of the headline's 92 stock-weekends, which is below our minimum sample size. **This is a sanity check, not new proof.** The other 10 stocks have no official data here.
+- **The headline wording stays the same.**
+
+## App rules
+
+*Added 2 Dec 2026, following the validation.*
+
+- **Every % in the app is measured against the token's own Friday close.** The app never compares the token's price directly with the real share price.
+- **Why:** the token drifts above the official price over time for some assets (SPY by about +0.5% by late 2026, AAPL by about +0.3%), while TSLA stays flat. Reinvested dividends may explain this, but that has not been confirmed. A direct comparison would make this drift look like a weekend premium.
+- **The Method page will say** that token prices may include reinvested dividends, so they can differ from the share price.
+
 ## What the app will and will not say
 
 - It shows **facts with ranges and sample sizes**, and never says "will", "overpriced" or "underpriced".
