@@ -47,5 +47,19 @@
     "asset_days": 1746,
     "source": "validation.md"
   },
-  "threshold": 0.01
+  "threshold": 0.01,
+  "weekend_volume": {
+    "ratios": {
+      "TSLAx": 0.24,
+      "NVDAx": 0.23,
+      "AAPLx": 0.26,
+      "MSTRx": 0.33,
+      "SPYx": 0.36
+    },
+    "low": 0.23,
+    "high": 0.36,
+    "measure": "median weekend hourly volume / median weekday hourly volume, biggest Solana pool per token",
+    "window_end": "1 Dec 2026",
+    "source": "liquidity_check.md"
+  }
 }

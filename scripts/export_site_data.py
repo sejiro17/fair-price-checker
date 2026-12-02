@@ -1,12 +1,15 @@
 """Export the frozen results as small JSON files for the Lightout website. Makes no API calls.
 
 Run from the project folder:  .venv/bin/python scripts/export_site_data.py
-Reads only committed results (results/, findings_summary.md, validation.md). Never reads data/validation/.
+Reads committed results (results/, findings_summary.md, validation.md, liquidity_check.md) and the Solana mint
+addresses from data/raw/history/selection.json (public addresses saved by scripts/select_stocks.py).
+Never reads data/validation/.
 Writes web/data/assets.json and web/data/findings.json: summary numbers only, each with its range and sample size.
 Every sentence exported is checked to appear word for word in findings_summary.md, so the site cannot drift.
 """
 
 import json
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -41,6 +44,18 @@ def result(path, **match):
             "periods": int(r["n_nights"] if nights else r["n_weekends"]), "unit": "nights" if nights else "weekends"}
 
 
+def weekend_volume():
+    """Weekend vs weekday pool volume (liquidity_check.md, section 1), parsed from its results table."""
+    text = (ROOT / "liquidity_check.md").read_text()
+    assert "### Result: PASS (5 of 5 clearly lower" in text, "liquidity_check.md result changed"
+    rows = re.findall(r"^\| (\w+x) \| ([^|]+) \|[^|]+\|[^|]+\|[^|]+\| \*\*([0-9.]+)\*\* \|", text, re.M)
+    ratios = {sym: float(r) for sym, _, r in rows}
+    assert sorted(ratios) == ["AAPLx", "MSTRx", "NVDAx", "SPYx", "TSLAx"], ratios
+    return {"ratios": ratios, "low": min(ratios.values()), "high": max(ratios.values()),
+            "measure": "median weekend hourly volume / median weekday hourly volume, biggest Solana pool per token",
+            "window_end": "1 Dec 2026", "source": "liquidity_check.md"}
+
+
 def main():
     for key, line in LINES.items():
         assert line in SUMMARY, f"{key} is not word for word in findings_summary.md"
@@ -50,8 +65,10 @@ def main():
     panel = pd.read_csv(ROOT / "results" / "weekend_panel.csv")
     assets = (panel[panel["stock_ticker"] != "PFE"].drop_duplicates("coin_id")
               [["coin_id", "token_symbol", "stock_ticker", "asset_type"]])
+    mints = {c["coin_id"]: c["solana_address"]
+             for c in json.loads((ROOT / "data" / "raw" / "history" / "selection.json").read_text())["chosen"]}
     assets = [{"coinId": r.coin_id, "symbol": r.token_symbol, "ticker": r.stock_ticker, "name": NAMES[r.stock_ticker],
-               "type": r.asset_type} for r in assets.itertuples()]
+               "type": r.asset_type, "mint": mints[r.coin_id]} for r in assets.itertuples()]
     assert len(assets) == 16 and sum(a["type"] == "etf" for a in assets) == 2
 
     findings = {
@@ -66,6 +83,7 @@ def main():
         "validation": {"median_abs_close_gap": 0.00126, "p95_abs_close_gap": 0.00543, "assets_checked": 5,
                        "asset_days": 1746, "source": "validation.md"},
         "threshold": 0.01,
+        "weekend_volume": weekend_volume(),
     }
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "assets.json").write_text(json.dumps(assets, indent=2) + "\n")

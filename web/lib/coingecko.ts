@@ -1,4 +1,5 @@
 import "server-only";
+import { connection } from "next/server";
 
 // Live CoinGecko data, fetched and cached on the server only. The API key comes from the
 // COINGECKO_API_KEY environment variable and is never sent to the browser or written to logs.
@@ -50,6 +51,57 @@ export async function getPrices(coinIds: string[]): Promise<Prices | null> {
   priceCache = { ...priceCache, pending };
   const value = await pending;
   priceCache = { at: Date.now(), value };
+  return value;
+}
+
+export type Pool = { address: string; dex: string; pair: string; liquidityUsd: number; volume24hUsd: number };
+
+const POOL_TTL = 5 * 60_000; // Solana pools: cached for 5 minutes
+const QUOTE_SIDES = new Set(["USDC", "USDT", "SOL", "WSOL"]);
+const poolCache = new Map<string, { at: number; value: Pool[] | null; pending?: Promise<Pool[] | null> }>();
+
+type Included = { id: string; type: string; attributes: { name?: string; symbol?: string } };
+type PoolData = {
+  attributes: { address: string; name: string; reserve_in_usd?: string; volume_usd?: { h24?: string } };
+  relationships: { dex: { data: { id: string } }; base_token: { data: { id: string } }; quote_token: { data: { id: string } } };
+};
+
+/**
+ * The token's top Solana pools (CoinGecko on-chain / GeckoTerminal data): pools that pair it with USDC, USDT or SOL,
+ * by liquidity. Pools against meme coins and other tokens are left out (same rule as feasibility_cheapest.md).
+ */
+export async function getPools(mint: string, limit = 5): Promise<Pool[] | null> {
+  await connection(); // request-time data: never run while prerendering
+  const hit = poolCache.get(mint);
+  if (hit?.pending) return hit.pending;
+  if (hit && Date.now() - hit.at < (hit.value ? POOL_TTL : FAIL_TTL)) return hit.value;
+  const pending = (async () => {
+    try {
+      const data = (await get(`/onchain/networks/solana/tokens/${mint}/pools`, { include: "dex,base_token,quote_token" })) as
+        { data?: PoolData[]; included?: Included[] };
+      const names = new Map((data.included ?? []).map((i) => [i.id, i.attributes.name ?? i.attributes.symbol ?? ""]));
+      const symbols = new Map((data.included ?? []).filter((i) => i.type === "token").map((i) => [i.id, i.attributes.symbol ?? ""]));
+      return (data.data ?? [])
+        .map((p) => {
+          const r = p.relationships;
+          const otherId = r.base_token.data.id.endsWith(mint) ? r.quote_token.data.id : r.base_token.data.id;
+          return { pool: p, other: (symbols.get(otherId) ?? "").toUpperCase(), dex: names.get(r.dex.data.id) || r.dex.data.id };
+        })
+        .filter((x) => QUOTE_SIDES.has(x.other))
+        .map(({ pool, dex }) => ({
+          address: pool.attributes.address, dex, pair: pool.attributes.name,
+          liquidityUsd: Number(pool.attributes.reserve_in_usd ?? 0), volume24hUsd: Number(pool.attributes.volume_usd?.h24 ?? 0),
+        }))
+        .sort((a, b) => b.liquidityUsd - a.liquidityUsd)
+        .slice(0, limit);
+    } catch (err) {
+      console.error(`[pools ${mint.slice(0, 6)}] ${(err as Error).message}`);
+      return null;
+    }
+  })();
+  poolCache.set(mint, { at: Date.now(), value: null, pending });
+  const value = await pending;
+  poolCache.set(mint, { at: Date.now(), value });
   return value;
 }
 

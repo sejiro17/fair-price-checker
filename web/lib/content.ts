@@ -5,7 +5,7 @@ import type { Status } from "@/lib/market";
 // Every finding sentence and number comes from web/data/*.json, exported by scripts/export_site_data.py
 // from the frozen results. The export checks each sentence appears word for word in findings_summary.md.
 
-export type Asset = { coinId: string; symbol: string; ticker: string; name: string; type: "stock" | "etf" };
+export type Asset = { coinId: string; symbol: string; ticker: string; name: string; type: "stock" | "etf"; mint: string };
 export type Result = { estimate: number; ci_low: number; ci_high: number; n: number; periods: number; unit: string };
 
 export const ASSETS = assetsJson as Asset[];
@@ -13,6 +13,22 @@ export const FINDINGS = findingsJson as typeof findingsJson & {
   weekend_drop: Result; weekend_rally: Result; weekend_fade: Result; weeknight_fade: Result;
 };
 export const LINES = FINDINGS.lines;
+
+/** Weekend vs weekday pool volume, from liquidity_check.md (5 xStocks pools). */
+export const WEEKEND_VOLUME = FINDINGS.weekend_volume as {
+  ratios: Record<string, number>; low: number; high: number; measure: string; window_end: string; source: string;
+};
+
+/** Verified link formats. Jupiter's swap-page format could not be verified, so it stays off (null) until it is. */
+export const LINKS = {
+  explorer: (mint: string) => `https://explorer.solana.com/address/${mint}`,
+  jupiterSwap: null as null | ((mint: string) => string),
+};
+
+export const ATTRIBUTION = {
+  coingecko: "https://www.coingecko.com?utm_source=lightout&utm_medium=referral",
+  geckoterminal: "https://www.geckoterminal.com?utm_source=lightout&utm_medium=referral",
+};
 
 /** Status headlines. Claim-free, so they need no backing; see the note in the README. */
 export const HEADLINES: Record<Status, string> = {

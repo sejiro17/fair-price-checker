@@ -4,111 +4,127 @@
     "symbol": "NVDAx",
     "ticker": "NVDA",
     "name": "NVIDIA",
-    "type": "stock"
+    "type": "stock",
+    "mint": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh"
   },
   {
     "coinId": "tesla-xstock",
     "symbol": "TSLAx",
     "ticker": "TSLA",
     "name": "Tesla",
-    "type": "stock"
+    "type": "stock",
+    "mint": "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB"
   },
   {
     "coinId": "coinbase-xstock",
     "symbol": "COINx",
     "ticker": "COIN",
     "name": "Coinbase",
-    "type": "stock"
+    "type": "stock",
+    "mint": "Xs7ZdzSHLU9ftNJsii5fCeJhoRWSC32SQGzGQtePxNu"
   },
   {
     "coinId": "apple-xstock",
     "symbol": "AAPLx",
     "ticker": "AAPL",
     "name": "Apple",
-    "type": "stock"
+    "type": "stock",
+    "mint": "XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp"
   },
   {
     "coinId": "circle-xstock",
     "symbol": "CRCLx",
     "ticker": "CRCL",
     "name": "Circle",
-    "type": "stock"
+    "type": "stock",
+    "mint": "XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1"
   },
   {
     "coinId": "amazon-xstock",
     "symbol": "AMZNx",
     "ticker": "AMZN",
     "name": "Amazon",
-    "type": "stock"
+    "type": "stock",
+    "mint": "Xs3eBt7uRfJX8QUs4suhyU8p2M6DoUDrJyWBa8LLZsg"
   },
   {
     "coinId": "microstrategy-xstock",
     "symbol": "MSTRx",
     "ticker": "MSTR",
     "name": "Strategy",
-    "type": "stock"
+    "type": "stock",
+    "mint": "XsP7xzNPvEHS1m6qfanPUGjNmdnmsLKEoNAnHjdxxyZ"
   },
   {
     "coinId": "alphabet-xstock",
     "symbol": "GOOGLx",
     "ticker": "GOOGL",
     "name": "Alphabet",
-    "type": "stock"
+    "type": "stock",
+    "mint": "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN"
   },
   {
     "coinId": "robinhood-xstock",
     "symbol": "HOODx",
     "ticker": "HOOD",
     "name": "Robinhood",
-    "type": "stock"
+    "type": "stock",
+    "mint": "XsvNBAYkrDRNhA7wPHQfX3ZUXZyZLdnCQDfHZ56bzpg"
   },
   {
     "coinId": "meta-xstock",
     "symbol": "METAx",
     "ticker": "META",
     "name": "Meta",
-    "type": "stock"
+    "type": "stock",
+    "mint": "Xsa62P5mvPszXL1krVUnU5ar38bBSVcWAB6fmPCo5Zu"
   },
   {
     "coinId": "mcdonald-s-xstock",
     "symbol": "MCDx",
     "ticker": "MCD",
     "name": "McDonald's",
-    "type": "stock"
+    "type": "stock",
+    "mint": "XsqE9cRRpzxcGKDXj1BJ7Xmg4GRhZoyY1KpmGSxAWT2"
   },
   {
     "coinId": "amd-xstock",
     "symbol": "AMDx",
     "ticker": "AMD",
     "name": "AMD",
-    "type": "stock"
+    "type": "stock",
+    "mint": "XsXcJ6GZ9kVnjqGsjBnktRcuwMBmvKWh8S93RefZ1rF"
   },
   {
     "coinId": "microsoft-xstock",
     "symbol": "MSFTx",
     "ticker": "MSFT",
     "name": "Microsoft",
-    "type": "stock"
+    "type": "stock",
+    "mint": "XspzcW1PRtgf6Wj92HCiZdjzKCyFekVD8P5Ueh3dRMX"
   },
   {
     "coinId": "gamestop-xstock",
     "symbol": "GMEx",
     "ticker": "GME",
     "name": "GameStop",
-    "type": "stock"
+    "type": "stock",
+    "mint": "Xsf9mBktVB9BSU5kf4nHxPq5hCBJ2j2ui3ecFGxPRGc"
   },
   {
     "coinId": "sp500-xstock",
     "symbol": "SPYx",
     "ticker": "SPY",
     "name": "S&P 500 ETF",
-    "type": "etf"
+    "type": "etf",
+    "mint": "XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W"
   },
   {
     "coinId": "nasdaq-xstock",
     "symbol": "QQQx",
     "ticker": "QQQ",
     "name": "Nasdaq-100 ETF",
-    "type": "etf"
+    "type": "etf",
+    "mint": "Xs8S1uUs1zvS2p7iwtsG3b6fkhpvmwz4GYU3gWAmWHZ"
   }
 ]
