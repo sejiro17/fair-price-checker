@@ -42,6 +42,27 @@ After a weekend rally of 1% or more in the five most volatile stocks (MSTRx, CRC
 - Sample: 98 stock-weekends from 54 weekends.
 - For the other nine stocks there was no such overpay (−0.10%; −1.45% to 1.07%). For all 14 stocks together the interval includes 0 (1.00%; −0.05% to 1.92%).
 
+## Weeknights
+
+*Added 2 Dec 2026, pre-registered (`analysis_plan.md`, "Weeknight extension") and run once.* Full detail: `results_weeknights.md`. The analysis is frozen again.
+
+**On weeknights, moves held; on weekends, they faded.** For all 14 stocks, from the close to midnight New York time and then to 30 minutes after the next open:
+
+| Measure (all stocks) | Weeknight | Weekend | Weeknight minus weekend |
+|---|---|---|---|
+| Share of the move still there next morning (median) | **1.03** (0.85 to 1.18) | 0.48 | +0.54 (+0.20 to +0.90) |
+| Same, by regression slope | 1.08 (0.97 to 1.20) | 0.48 | +0.60 (+0.23 to +0.91) |
+| Buyer overpay after a rise of 1% or more | −0.23% (−0.72% to 0.25%) | 1.00% | −1.23 points (−2.32 to −0.05) |
+| Seller shortfall after a drop of 1% or more | −0.30% (−0.71% to 0.12%) | 1.15% | −1.45 points (−2.22 to −0.67) |
+
+- **Sample:** 1,528 stock-nights from 264 nights for the "share" measures. 387 stock-nights from 152 nights for overpay, and 425 from 136 for shortfall.
+- **Pre-registered rules:** "Weeknight moves fade": **no** (both intervals include 1). "Nights differ from weekends": **yes on all 4 measures**.
+- **ETFs:** no clear difference between nights and weekends.
+
+**How we describe it:** the weekend warning is not "token prices are always unreliable". It is specifically about the times when the real market is fully closed. In the team's words: "when the real market is fully closed, moves have tended to overshoot." In the app, the fade appears as "partly faded" on the Weekend Finding page, as background, not as a live line (see Feature decisions). It applies to the 14 stocks as a group, not to the ETFs.
+
+**Cause not tested.** The difference is *consistent with* tokens following the real stock's after-hours and overnight trading on weeknights, and having nothing to follow at weekends. The weeknight window (close to midnight) includes the after-hours session. We did not test the cause and do not claim it.
+
 ## Validation
 
 *Added 2 Dec 2026. The findings above are unchanged.* Full detail: `validation.md`.
@@ -72,6 +93,28 @@ After a weekend rally of 1% or more in the five most volatile stocks (MSTRx, CRC
 - **The liquidity warning shows both the buy and the sell cost** for a trade, labelled **"estimated by Jupiter"**.
   - It uses Jupiter's free public quote API, which worked in the feasibility check.
   - **Status:** weekend pool volume is clearly lower than weekday volume for all 5 xStocks tokens checked (median weekend volume 23% to 36% of weekday; `liquidity_check.md`). Volume is not trading cost, so the quote check on a weekday and on Sunday 6 Dec 2026 will measure the cost directly.
+
+- **Market-status indicator** (decided 2 Dec 2026). The app shows which state the market is in, each with its historical context line. The market-open and weeknight lines below are drafts that keep to the app rules (facts with ranges and sample sizes, and no "will", "overpriced" or "underpriced"):
+
+  | Status | When (New York time) | Draft context line | Backed by |
+  |---|---|---|---|
+  | **Market open** | Trading days, 09:30 to 16:00 | "The real market is open. At the close, this token's price has typically been within about 0.1% of the official price." | Validation: median gap 0.13% at the official close, **5 assets only**. Not analysed during the trading day. |
+  | **Weeknight** | Close on Mon to Thu, to the next morning's open | "Past weeknight moves in tokenized stocks have typically held until the next morning's open." | Weeknight results for the 14 stocks: median share kept 1.03 (0.85 to 1.18), 264 nights. |
+  | **Weekend** | Friday's close to Monday's open | Depends on the token's weekend move so far, measured against its own Friday close. See the live weekend lines below. | Primary 2 for the 14 stocks. |
+
+  - **No context line:** for the ETFs (SPYx, QQQx), where neither fade result is established, and on weekday market holidays, which neither analysis covers. A long weekend counts as a weekend, as in the weekend analysis.
+
+- **Live weekend lines** (decided 2 Dec 2026; stocks only). **Rule: every live sentence must be backed by a primary result.** The live weekend line uses Primary 2, which is already measured on moves of 1% or more.
+
+  | Weekend move so far | Live line | Backed by |
+  |---|---|---|
+  | **Drop of 1% or more** | "After past weekend drops this big, Sunday sellers got on average about 1.2% less than the price 30 minutes after Monday's open." | Primary 2, all stocks: 1.15% (0.49% to 1.76%), 92 stock-weekends from 29 weekends. **Shown with** its range and sample size, as the existing app rule requires. |
+  | **Rise of 1% or more** | "Past weekend rallies this big showed no clear pattern across stocks." | Primary 2, all stocks: buyer overpay 1.00% (−0.05% to 1.92%), 177 stock-weekends from 59 weekends. The interval includes 0. |
+  | **Move under 1%** | "Small weekend moves: mostly noise." | **Open: not backed by a primary result.** It rests on the secondary move-size results from v2 (for example, weekend moves under 0.5% held their direction 56% of the time, against 54.5% for always guessing "up"). |
+
+  - **Measured from Sunday 20:00 UTC only.** A line shown at another weekend hour uses a result measured at Sunday 20:00 UTC.
+  - **The fade figure ("about half remained", 0.48, 0.16 to 0.78) moves to the Weekend Finding page** as background. It is not a live line.
+  - **Open: the "Market open" status line** rests on the validation, not on a primary result. Under the rule above, it needs a decision too.
 
 ## What the app will and will not say
 
