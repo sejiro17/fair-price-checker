@@ -1,0 +1,114 @@
+[
+  {
+    "coinId": "nvidia-xstock",
+    "symbol": "NVDAx",
+    "ticker": "NVDA",
+    "name": "NVIDIA",
+    "type": "stock"
+  },
+  {
+    "coinId": "tesla-xstock",
+    "symbol": "TSLAx",
+    "ticker": "TSLA",
+    "name": "Tesla",
+    "type": "stock"
+  },
+  {
+    "coinId": "coinbase-xstock",
+    "symbol": "COINx",
+    "ticker": "COIN",
+    "name": "Coinbase",
+    "type": "stock"
+  },
+  {
+    "coinId": "apple-xstock",
+    "symbol": "AAPLx",
+    "ticker": "AAPL",
+    "name": "Apple",
+    "type": "stock"
+  },
+  {
+    "coinId": "circle-xstock",
+    "symbol": "CRCLx",
+    "ticker": "CRCL",
+    "name": "Circle",
+    "type": "stock"
+  },
+  {
+    "coinId": "amazon-xstock",
+    "symbol": "AMZNx",
+    "ticker": "AMZN",
+    "name": "Amazon",
+    "type": "stock"
+  },
+  {
+    "coinId": "microstrategy-xstock",
+    "symbol": "MSTRx",
+    "ticker": "MSTR",
+    "name": "Strategy",
+    "type": "stock"
+  },
+  {
+    "coinId": "alphabet-xstock",
+    "symbol": "GOOGLx",
+    "ticker": "GOOGL",
+    "name": "Alphabet",
+    "type": "stock"
+  },
+  {
+    "coinId": "robinhood-xstock",
+    "symbol": "HOODx",
+    "ticker": "HOOD",
+    "name": "Robinhood",
+    "type": "stock"
+  },
+  {
+    "coinId": "meta-xstock",
+    "symbol": "METAx",
+    "ticker": "META",
+    "name": "Meta",
+    "type": "stock"
+  },
+  {
+    "coinId": "mcdonald-s-xstock",
+    "symbol": "MCDx",
+    "ticker": "MCD",
+    "name": "McDonald's",
+    "type": "stock"
+  },
+  {
+    "coinId": "amd-xstock",
+    "symbol": "AMDx",
+    "ticker": "AMD",
+    "name": "AMD",
+    "type": "stock"
+  },
+  {
+    "coinId": "microsoft-xstock",
+    "symbol": "MSFTx",
+    "ticker": "MSFT",
+    "name": "Microsoft",
+    "type": "stock"
+  },
+  {
+    "coinId": "gamestop-xstock",
+    "symbol": "GMEx",
+    "ticker": "GME",
+    "name": "GameStop",
+    "type": "stock"
+  },
+  {
+    "coinId": "sp500-xstock",
+    "symbol": "SPYx",
+    "ticker": "SPY",
+    "name": "S&P 500 ETF",
+    "type": "etf"
+  },
+  {
+    "coinId": "nasdaq-xstock",
+    "symbol": "QQQx",
+    "ticker": "QQQ",
+    "name": "Nasdaq-100 ETF",
+    "type": "etf"
+  }
+]

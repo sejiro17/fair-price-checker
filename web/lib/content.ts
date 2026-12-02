@@ -1,0 +1,61 @@
+import assetsJson from "@/data/assets.json";
+import findingsJson from "@/data/findings.json";
+import type { Status } from "@/lib/market";
+
+// Every finding sentence and number comes from web/data/*.json, exported by scripts/export_site_data.py
+// from the frozen results. The export checks each sentence appears word for word in findings_summary.md.
+
+export type Asset = { coinId: string; symbol: string; ticker: string; name: string; type: "stock" | "etf" };
+export type Result = { estimate: number; ci_low: number; ci_high: number; n: number; periods: number; unit: string };
+
+export const ASSETS = assetsJson as Asset[];
+export const FINDINGS = findingsJson as typeof findingsJson & {
+  weekend_drop: Result; weekend_rally: Result; weekend_fade: Result; weeknight_fade: Result;
+};
+export const LINES = FINDINGS.lines;
+
+/** Status headlines. Claim-free, so they need no backing; see the note in the README. */
+export const HEADLINES: Record<Status, string> = {
+  open: "Wall Street is open.",
+  weeknight: "Wall Street has closed for the night.",
+  weekend: "Wall Street’s lights are out.",
+  holiday: "Wall Street is closed for a holiday.",
+};
+
+/** The context line under each headline, word for word from findings_summary.md. Null: no historical line. */
+export const STATUS_LINES: Record<Status, string | null> = {
+  open: LINES.status_open,
+  weeknight: LINES.status_weeknight,
+  weekend: null, // weekend lines are per stock, on each card
+  holiday: null,
+};
+
+export const STATUS_LABEL: Record<Status, string> = {
+  open: "Market open", weeknight: "Weeknight", weekend: "Weekend", holiday: "Market holiday",
+};
+
+export type WeekendLine = { text: string; detail: string | null; kind: "drop" | "rally" | "small" };
+
+const pct = (x: number, dp = 2) => `${(x * 100).toFixed(dp).replace("-", "−")}%`;
+
+/** The live weekend line for a stock, from its move since the last official close. Never for ETFs. */
+export function weekendLine(asset: Asset, change: number | null): WeekendLine | null {
+  if (asset.type !== "stock" || change === null) return null;
+  const t = FINDINGS.threshold;
+  if (change <= -t) {
+    const r = FINDINGS.weekend_drop;
+    return { kind: "drop", text: LINES.weekend_drop,
+      detail: `Average ${pct(r.estimate)} (95% range ${pct(r.ci_low)} to ${pct(r.ci_high)}) · ${r.n} stock-weekends, ${r.periods} weekends · ${FINDINGS.period}` };
+  }
+  if (change >= t) {
+    const r = FINDINGS.weekend_rally;
+    return { kind: "rally", text: LINES.weekend_rally,
+      detail: `Average ${pct(r.estimate)} (95% range ${pct(r.ci_low)} to ${pct(r.ci_high)}) · ${r.n} stock-weekends, ${r.periods} weekends · ${FINDINGS.period}` };
+  }
+  return { kind: "small", text: LINES.weekend_small, detail: null };
+}
+
+export function findAsset(symbol: string): Asset | undefined {
+  const s = symbol.toLowerCase();
+  return ASSETS.find((a) => a.symbol.toLowerCase() === s);
+}

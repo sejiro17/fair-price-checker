@@ -1,0 +1,43 @@
+import type { Metadata, Viewport } from "next";
+import { Inter, Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import Link from "next/link";
+import { LogoMark } from "@/components/Lamp";
+import "./globals.css";
+
+const serif = Instrument_Serif({ variable: "--font-instrument-serif", subsets: ["latin"], weight: "400" });
+const sans = Inter({ variable: "--font-inter", subsets: ["latin"] });
+const mono = JetBrains_Mono({ variable: "--font-jetbrains-mono", subsets: ["latin"] });
+
+export const metadata: Metadata = {
+  title: { default: "Lightout", template: "%s · Lightout" },
+  description: "Tokenized stock prices, and what happened in past weekends while Wall Street was closed.",
+};
+
+export const viewport: Viewport = { themeColor: "#0a0a0a" };
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
+      <body className="min-h-dvh">
+        <div className="mx-auto flex min-h-dvh max-w-6xl flex-col px-5 sm:px-8">
+          <header className="flex items-center justify-between py-6">
+            <Link href="/" className="flex items-center gap-2.5" aria-label="Lightout, home">
+              <LogoMark className="h-6 w-auto" />
+              <span className="font-serif text-2xl leading-none tracking-tight">Lightout</span>
+            </Link>
+            <nav className="flex gap-6 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
+              <Link href="/finding" className="transition-colors hover:text-fg">Finding</Link>
+              <Link href="/method" className="transition-colors hover:text-fg">Method</Link>
+            </nav>
+          </header>
+
+          <main className="flex-1">{children}</main>
+
+          <footer className="mt-24 border-t border-line py-8 font-mono text-[11px] tracking-wide text-muted">
+            Historical averages, not investment advice. Data: CoinGecko.
+          </footer>
+        </div>
+      </body>
+    </html>
+  );
+}

@@ -1,0 +1,51 @@
+{
+  "source": "findings_summary.md (frozen 1 Dec 2026, additions 2 Dec 2026)",
+  "period": "Jul 2025 to Nov 2026",
+  "lines": {
+    "status_open": "Real market open: token tracks the share (validated against official closes, median gap 0.13%).",
+    "status_weeknight": "Past weeknight moves in tokenized stocks have typically held until the next morning's open.",
+    "weekend_drop": "After past weekend drops this big, Sunday sellers got on average about 1.2% less than the price 30 minutes after Monday's open.",
+    "weekend_rally": "Past weekend rallies this big showed no clear pattern across stocks.",
+    "weekend_small": "Small weekend move (under 1%)"
+  },
+  "weekend_drop": {
+    "estimate": 0.01153551292271366,
+    "ci_low": 0.004929636230370439,
+    "ci_high": 0.01762967209008386,
+    "n": 92,
+    "periods": 29,
+    "unit": "weekends"
+  },
+  "weekend_rally": {
+    "estimate": 0.009962448774612618,
+    "ci_low": -0.0004528571431126715,
+    "ci_high": 0.01921505361286221,
+    "n": 177,
+    "periods": 59,
+    "unit": "weekends"
+  },
+  "weekend_fade": {
+    "estimate": 0.4816103379391156,
+    "ci_low": 0.15922909882469494,
+    "ci_high": 0.7788524958530697,
+    "n": 484,
+    "periods": 72,
+    "unit": "weekends"
+  },
+  "weeknight_fade": {
+    "estimate": 1.0257538235504837,
+    "ci_low": 0.8542061821626901,
+    "ci_high": 1.1785422800762582,
+    "n": 1528,
+    "periods": 264,
+    "unit": "nights"
+  },
+  "validation": {
+    "median_abs_close_gap": 0.00126,
+    "p95_abs_close_gap": 0.00543,
+    "assets_checked": 5,
+    "asset_days": 1746,
+    "source": "validation.md"
+  },
+  "threshold": 0.01
+}

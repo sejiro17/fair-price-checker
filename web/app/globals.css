@@ -1,0 +1,124 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-ink: #0a0a0a;
+  --color-fg: #ededed;
+  --color-muted: #8a8a8a;
+  --color-line: #1f1f1f;
+  --color-lime: #b4f06e;
+  --color-coral: #f08a7a;
+  --font-serif: var(--font-instrument-serif);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
+}
+
+:root {
+  color-scheme: dark;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+html {
+  background: #0a0a0a;
+}
+
+body {
+  background: #0a0a0a;
+  color: #ededed;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Film grain over the whole page: very faint, never blocks clicks. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  background-image: var(--grain);
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+::selection {
+  background: #b4f06e;
+  color: #0a0a0a;
+}
+
+/* ---- The street lamp ---- */
+
+.lamp-glow {
+  position: absolute;
+  pointer-events: none;
+  transition: opacity 1.2s ease;
+}
+
+/* Soft halo around the lamp head, spilling down into a grainy cone of light. */
+.lamp-glow .halo,
+.lamp-glow .cone {
+  position: absolute;
+  inset: 0;
+}
+.lamp-glow .halo {
+  background: radial-gradient(closest-side, rgb(180 240 110 / 0.55), rgb(180 240 110 / 0.12) 55%, transparent 100%);
+  filter: blur(6px);
+}
+.lamp-glow .cone {
+  top: 0;
+  background: radial-gradient(ellipse 50% 100% at 50% 0%, rgb(180 240 110 / 0.3), rgb(180 240 110 / 0.07) 60%, transparent 100%);
+  clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%);
+}
+.lamp-glow .grain {
+  position: absolute;
+  inset: 0;
+  background-image: var(--grain);
+  mix-blend-mode: overlay;
+  opacity: 0.9;
+  /* fades downward with the light; clipped to the cone's shape by its parent */
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 85%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 85%);
+}
+
+[data-status="open"] .lamp-glow { opacity: 1; animation: breathe 7s ease-in-out infinite; }
+[data-status="weeknight"] .lamp-glow { opacity: 0.4; }
+[data-status="weekend"] .lamp-glow,
+[data-status="holiday"] .lamp-glow { opacity: 0; animation: flicker 7.5s steps(1, end) infinite; }
+
+[data-status="open"] .lamp-bulb { fill: #b4f06e; opacity: 1; }
+[data-status="weeknight"] .lamp-bulb { fill: #b4f06e; opacity: 0.45; }
+[data-status="weekend"] .lamp-bulb,
+[data-status="holiday"] .lamp-bulb { fill: #2a2a2a; opacity: 1; }
+
+@keyframes breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.88; }
+}
+
+/* Off: dark most of the time, with a brief, faint flicker every few seconds. */
+@keyframes flicker {
+  0%, 90% { opacity: 0; }
+  91% { opacity: 0.16; }
+  92% { opacity: 0.03; }
+  93.5% { opacity: 0.11; }
+  95%, 100% { opacity: 0; }
+}
+
+.status-dot { transition: background-color 1s ease, box-shadow 1s ease; }
+[data-status="open"] .status-dot { background: #b4f06e; box-shadow: 0 0 10px rgb(180 240 110 / 0.7); }
+[data-status="weeknight"] .status-dot { background: rgb(180 240 110 / 0.45); }
+[data-status="weekend"] .status-dot,
+[data-status="holiday"] .status-dot { background: #3a3a3a; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

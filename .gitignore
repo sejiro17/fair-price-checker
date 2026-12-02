@@ -2,3 +2,6 @@
 .venv/
 __pycache__/
 data/
+
+# The website's exported summary JSON must be committed (data/ above is for private analysis data only)
+!web/data/
