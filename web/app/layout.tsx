@@ -17,7 +17,8 @@ export const viewport: Viewport = { themeColor: "#0a0a0a" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
+    // suppressHydrationWarning: Chrome on iOS adds attributes to <html> (e.g. __gcrremoteframetoken) before React loads.
+    <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <body>
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <header className="flex items-center justify-between py-5 md:py-6">
