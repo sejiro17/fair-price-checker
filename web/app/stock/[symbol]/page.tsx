@@ -195,11 +195,9 @@ function SolanaLinks({ asset }: { asset: Asset }) {
       <a href={LINKS.explorer(asset.mint)} target="_blank" rel="noopener noreferrer" className={`font-mono text-xs ${linkCls}`}>
         View on Solana Explorer &#8599;
       </a>
-      {swap ? (
-        <a href={swap(asset.mint)} target="_blank" rel="noopener noreferrer" className={`font-mono text-xs ${linkCls}`}>
-          Trade on Jupiter &#8599;
-        </a>
-      ) : null}
+      <a href={swap(asset.mint)} target="_blank" rel="noopener noreferrer" className={`font-mono text-xs ${linkCls}`}>
+        Trade on Jupiter &#8599;
+      </a>
     </div>
   );
 }

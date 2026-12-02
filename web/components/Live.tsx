@@ -1,7 +1,7 @@
 import { AssetCard, AssetRow } from "@/components/AssetCard";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { Hero, HeroFrame } from "@/components/Hero";
-import { ASSETS, HEADLINES, STATUS_LABEL, STATUS_LINES } from "@/lib/content";
+import { ASSETS, ATTRIBUTION, HEADLINES, STATUS_LABEL, STATUS_LINES } from "@/lib/content";
 import { getLive } from "@/lib/live";
 import { formatClose } from "@/lib/market";
 
@@ -38,6 +38,11 @@ export async function AssetListLive() {
       <div className="hidden gap-4 md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {live.assets.map((a) => <AssetCard key={a.coinId} asset={a} status={status} commonClose={lastClose} />)}
       </div>
+      <p className="mt-4 font-mono text-[10.5px] text-muted">
+        Data provided by{" "}
+        <a href={ATTRIBUTION.coingecko} target="_blank" rel="noopener noreferrer"
+          className="text-fg underline decoration-line underline-offset-4 transition-colors hover:decoration-lime">CoinGecko</a>
+      </p>
       <AutoRefresh />
     </section>
   );

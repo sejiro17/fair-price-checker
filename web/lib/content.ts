@@ -19,10 +19,15 @@ export const WEEKEND_VOLUME = FINDINGS.weekend_volume as {
   ratios: Record<string, number>; low: number; high: number; measure: string; window_end: string; source: string;
 };
 
-/** Verified link formats. Jupiter's swap-page format could not be verified, so it stays off (null) until it is. */
+const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+
+/**
+ * Verified link formats. Explorer: route checked in the official explorer source. Jupiter swap page: opened by hand
+ * on 2 Dec 2026 and confirmed to show USDC -> TSLAx (sell = USDC mint, buy = token mint).
+ */
 export const LINKS = {
   explorer: (mint: string) => `https://explorer.solana.com/address/${mint}`,
-  jupiterSwap: null as null | ((mint: string) => string),
+  jupiterSwap: (mint: string) => `https://jup.ag/swap?sell=${USDC_MINT}&buy=${mint}`,
 };
 
 export const ATTRIBUTION = {

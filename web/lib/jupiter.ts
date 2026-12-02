@@ -5,7 +5,9 @@ import { connection } from "next/server";
 // from Jupiter's free keyless API (same approach as scripts/quote_check.py). Server-side, cached 60 seconds.
 // Endpoints checked on 2 Dec 2026 against developers.jup.ag: Price API v3 (`ids`, returns usdPrice and decimals)
 // and the swap v1 quote endpoint (inputMint, outputMint, amount, slippageBps; returns outAmount).
-// Keyless limit: 30 requests per minute in total, so prices are fetched in one batch for all tokens.
+// The API key, if set, comes from the JUPITER_API_KEY environment variable (server only, sent in the x-api-key
+// header, never logged). Without it the keyless limit applies: 30 requests per minute in total, so prices are
+// fetched in one batch for all tokens.
 
 const BASE = "https://api.jup.ag";
 const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
@@ -17,9 +19,14 @@ export const TRADE_SIZES = [100, 1_000] as const;
 export type Cost = { usd: number; buyPct: number | null; sellPct: number | null };
 export type Costs = { price: number; costs: Cost[]; fetchedAt: number };
 
+function jupiterHeaders(): Record<string, string> {
+  const key = process.env.JUPITER_API_KEY?.trim();
+  return key ? { accept: "application/json", "x-api-key": key } : { accept: "application/json" };
+}
+
 async function getJson(path: string, params: Record<string, string>): Promise<unknown> {
   const res = await fetch(`${BASE}${path}?${new URLSearchParams(params)}`, {
-    headers: { accept: "application/json" }, cache: "no-store", signal: AbortSignal.timeout(10_000),
+    headers: jupiterHeaders(), cache: "no-store", signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) throw new Error(`Jupiter ${path} returned ${res.status}`);
   return res.json();
