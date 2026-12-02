@@ -38,6 +38,27 @@ export function ChartFrame({ title, period, summary, children, caption }: {
 export type Point = { symbol: string; date: string; m: number; g: number };
 
 /** fit: the pre-registered fitted line in % units (g = intercept + slope * m), drawn across the visible range. */
+/** A right-aligned line label on a small dark box. JetBrains Mono advances are 0.6 em, so the box width is exact. */
+function LineLabel({ right, baseline, color, text, size = 9.5, under }: {
+  right: number; baseline: number; color: string; text: string; size?: number; under?: React.ReactNode;
+}) {
+  const padX = 4, padY = 3, w = text.length * size * 0.6 + 2 * padX, h = size + 2 * padY;
+  const box = { x: right - w, y: baseline - size * 0.8 - padY, width: w, height: h };
+  const clipId = `label-${Math.round(right)}-${Math.round(baseline)}`; // one chart per page, labels never share a spot
+  return (
+    <g>
+      <rect {...box} rx="3" fill="#0c0c0c" fillOpacity="0.92" />
+      {under ? (
+        <>
+          <clipPath id={clipId}><rect {...box} /></clipPath>
+          <g clipPath={`url(#${clipId})`}>{under}</g>
+        </>
+      ) : null}
+      <text x={right - padX} y={baseline} textAnchor="end" fontSize={size} fill={color} fontFamily="var(--font-jetbrains-mono)">{text}</text>
+    </g>
+  );
+}
+
 export function MoveScatter({ points, fit, limit = 10, fitMin = 0.5 }: {
   points: Point[]; fit?: { slope: number; intercept: number }; limit?: number; fitMin?: number;
 }) {
@@ -56,6 +77,9 @@ export function MoveScatter({ points, fit, limit = 10, fitMin = 0.5 }: {
       </circle>
     );
   };
+  const diagonal = (
+    <line x1={x(-limit)} y1={y(-limit)} x2={x(limit)} y2={y(limit)} stroke={MUTED} strokeWidth="1" strokeDasharray="1.5 3" strokeLinecap="round" />
+  );
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto block w-full max-w-[560px]" aria-hidden="true">
       {/* axes through zero */}
@@ -68,20 +92,20 @@ export function MoveScatter({ points, fit, limit = 10, fitMin = 0.5 }: {
         </g>
       ))}
       {/* the "move fully held" diagonal (g = m): grey, dotted */}
-      <line x1={x(-limit)} y1={y(-limit)} x2={x(limit)} y2={y(limit)} stroke={MUTED} strokeWidth="1" strokeDasharray="1.5 3" strokeLinecap="round" />
-      <text x={x(limit) - 4} y={y(limit) + 12} textAnchor="end" fontSize="9.5" fill={MUTED} fontFamily="var(--font-jetbrains-mono)">move fully held</text>
+      {diagonal}
       {faint.map((p, i) => dot(p, i, true))}
       {main.map((p, i) => dot(p, i, false))}
       {/* the pre-registered fitted line: thin, dashed, lime; drawn over the dots */}
       {fit ? (
-        <>
-          <line x1={x(-limit)} y1={y(fit.intercept - fit.slope * limit)} x2={x(limit)} y2={y(fit.intercept + fit.slope * limit)}
-            stroke={LIME} strokeWidth="1.25" strokeDasharray="5 4" />
-          <text x={x(limit) - 4} y={y(fit.intercept + fit.slope * limit) - 7} textAnchor="end" fontSize="9.5" fill={LIME}
-            fontFamily="var(--font-jetbrains-mono)" paintOrder="stroke" stroke="#0c0c0c" strokeWidth="3">
-            fitted line (moves of 0.5% or more)
-          </text>
-        </>
+        <line x1={x(-limit)} y1={y(fit.intercept - fit.slope * limit)} x2={x(limit)} y2={y(fit.intercept + fit.slope * limit)}
+          stroke={LIME} strokeWidth="1.25" strokeDasharray="5 4" />
+      ) : null}
+      {/* line labels last, on small dark boxes, so no dot sits on top of them */}
+      {/* left of the diagonal's top end, so the box never covers the line (it crosses x(limit) - 22 at the box's bottom) */}
+      <LineLabel right={x(limit) - 24} baseline={y(limit) + 13} color={MUTED} text="move fully held" />
+      {fit ? (
+        // this box crosses the diagonal, so the diagonal is drawn again between the box and the text: the line stays whole
+        <LineLabel right={x(limit) - 2} baseline={y(fit.intercept + fit.slope * limit) - 8} color={LIME} text="fitted line (moves of 0.5% or more)" under={diagonal} />
       ) : null}
       <text x={(L + W - R) / 2} y={H - 4} textAnchor="middle" fontSize="9.5" fill={MUTED} fontFamily="var(--font-jetbrains-mono)">
         Weekend move, Friday close to Sunday 20:00 UTC

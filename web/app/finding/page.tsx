@@ -29,6 +29,7 @@ export default function FindingPage() {
   const drop = F.weekend_drop, rally = F.weekend_rally;
   const wkFade = F.weekend_fade, ntFade = F.weeknight_fade, diff = F.night_vs_weekend_fade;
   const vol = WEEKEND_VOLUME;
+  const volRows = Object.entries(vol.ratios).map(([label, value]) => ({ label, value })).sort((a, b) => a.value - b.value);
 
   return (
     <article className="mx-auto max-w-3xl pt-10 md:pt-16">
@@ -74,7 +75,7 @@ export default function FindingPage() {
           average about 1.2% less than the price 30 minutes after Monday&rsquo;s open.
         </p>
         <ChartFrame
-          title="Cost of trading at Sunday 20:00 UTC vs Monday, % of Friday close"
+          title="Sunday 20:00 UTC price vs 30 minutes after Monday's open, % of Friday close"
           period={RESEARCH_PERIOD}
           summary={`Sellers after weekend drops of 1% or more: ${pct(drop.estimate)} less on average (95% range ${range(drop, pct)}). Buyers after weekend rallies of 1% or more: ${pct(rally.estimate)} more on average, but the range (${range(rally, pct)}) crosses zero: no clear pattern.`}
           caption={
@@ -135,7 +136,7 @@ export default function FindingPage() {
         <ChartFrame
           title="Median weekend hourly volume, as % of weekday"
           period={`Pool histories to ${vol.window_end}`}
-          summary={`Weekend hourly volume as a share of weekday, medians, for the 5 xStocks pools checked: ${Object.entries(vol.ratios).map(([k, v]) => `${k} ${Math.round(v * 100)}%`).join(", ")}.`}
+          summary={`Weekend hourly volume as a share of weekday, medians, for the 5 xStocks pools checked: ${volRows.map((r) => `${r.label} ${Math.round(r.value * 100)}%`).join(", ")}.`}
           caption={
             <>
               The biggest Solana pool for each of the 5 xStocks tokens checked, using each pool&rsquo;s full history to{" "}
@@ -144,7 +145,7 @@ export default function FindingPage() {
             </>
           }
         >
-          <RatioBars rows={Object.entries(vol.ratios).map(([label, value]) => ({ label, value }))} />
+          <RatioBars rows={volRows} />
         </ChartFrame>
       </Step>
 
