@@ -55,8 +55,23 @@ After a weekend rally of 1% or more in the five most volatile stocks (MSTRx, CRC
 *Added 2 Dec 2026, following the validation.*
 
 - **Every % in the app is measured against the token's own Friday close.** The app never compares the token's price directly with the real share price.
+- **Second clause (added 2 Dec 2026, with the liquidity warning):**
+  - Weekend and weeknight figures are measured against the token's own last official close.
+  - Live trading costs, shown as "cost to trade now", are measured against the token's current price, and are labelled that way.
 - **Why:** the token drifts above the official price over time for some assets (SPY by about +0.5% by late 2026, AAPL by about +0.3%), while TSLA stays flat. Reinvested dividends may explain this, but that has not been confirmed. A direct comparison would make this drift look like a weekend premium.
 - **The Method page will say** that token prices may include reinvested dividends, so they can differ from the share price.
+
+## Feature decisions
+
+*Added 2 Dec 2026.*
+
+- **"Cheapest place to buy" is dropped** (see `feasibility_cheapest.md`). Reasons:
+  - It failed the rule set beforehand. The median best-vs-worst gap for a $1,000 buy was 0.18%, against a 0.3% bar.
+  - The two bigger gaps (SPY 0.79%, AAPL 0.49%) are probably dividends reinvested into the xStocks token, not real savings.
+  - Jupiter already routes buyers to the cheapest pool within a token, so the feature would mostly repeat what users already get.
+- **The liquidity warning shows both the buy and the sell cost** for a trade, labelled **"estimated by Jupiter"**.
+  - It uses Jupiter's free public quote API, which worked in the feasibility check.
+  - **Status:** weekend pool volume is clearly lower than weekday volume for all 5 xStocks tokens checked (median weekend volume 23% to 36% of weekday; `liquidity_check.md`). Volume is not trading cost, so the quote check on a weekday and on Sunday 6 Dec 2026 will measure the cost directly.
 
 ## What the app will and will not say
 
