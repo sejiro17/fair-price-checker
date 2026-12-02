@@ -16,6 +16,7 @@ Without a key the site still works and shows a calm "Live data temporarily unava
 - `findings_summary.md` (repo root) is the source of truth. `scripts/export_site_data.py` exports the summary
   numbers, with ranges and sample sizes, to `web/data/*.json`, and checks that every sentence it exports appears
   word for word in `findings_summary.md`. Rerun it after any change to the findings. It never reads `data/validation/`.
+  After rerunning it, restart `npm run dev`: the dev server does not reload changed JSON files.
 - Status headlines (`lib/content.ts`) are claim-free on purpose; any claim lives in the context lines, which come from
   `findings_summary.md`.
 

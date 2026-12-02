@@ -1,0 +1,2 @@
+group,model,slope_b,intercept_a,n_asset_weekends,n_weekends,note
+all stocks,"g = a + b * m (OLS), |m| >= 0.5%",0.48222936074522005,0.0035070327645388972,484,72,"computed on 2 Dec 2026 from the pre-registered v2.1 model, used only to draw the line on the website"

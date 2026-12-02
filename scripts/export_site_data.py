@@ -69,6 +69,14 @@ def drop_split():
                 "periods": int(df.loc[s, "n_weekends"])} for s in ("discovery", "test")}
 
 
+def fit_line():
+    """Slope and intercept of the pre-registered v2.1 fit (results/v2_1/fitted_line.csv, from scripts/fitted_line.py)."""
+    r = pd.read_csv(ROOT / "results" / "v2_1" / "fitted_line.csv").iloc[0]
+    stored = result("results/v2_1/primary.csv", group="all stocks", measure="slope_b")["estimate"]
+    assert abs(r["slope_b"] - stored) < 1e-12, "fitted_line.csv does not match the stored v2.1 slope"
+    return {"slope": float(r["slope_b"]), "intercept": float(r["intercept_a"]), "min_move": 0.005}
+
+
 def official_check():
     """Headline re-run with official close/open on the 4 stocks checked (findings_summary.md, Validation)."""
     for text in ("the drop-side shortfall was 1.20% using token prices and 1.13% using the official close and open",
@@ -122,6 +130,7 @@ def main():
         "night_vs_weekend_fade": comparison("median_g_over_m"),
         "drop_split": drop_split(),
         "official_check": official_check(),
+        "weekend_fit_line": fit_line(),  # for drawing the chart line only; never shown as text
     }
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "weekends.json").write_text(moves(panel, "saturday") + "\n")

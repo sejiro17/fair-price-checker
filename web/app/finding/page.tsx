@@ -54,8 +54,8 @@ export default function FindingPage() {
           summary={`Scatter of ${points.length} stock-weekends. Weekend move on the horizontal axis, the change from Friday's close to 30 minutes after Monday's open on the vertical. The dashed diagonal marks a move that fully held. Pre-registered slope on moves of 0.5% or more: ${num(F.weekend_slope.estimate)} (95% range ${range(F.weekend_slope, num)}); median share kept ${num(wkFade.estimate)} (${range(wkFade, num)}).`}
           caption={
             <>
-              {points.length} stock-weekends from 14 stocks. Dots on the dashed diagonal kept their whole weekend move. The
-              pre-registered fit uses weekend moves of 0.5% or more ({fitted} stock-weekends, brighter dots; lighter dots are
+              {points.length} stock-weekends from 14 stocks. Dots on the grey dotted diagonal kept their whole weekend move. The lime
+              dashed line is the pre-registered fit, which uses weekend moves of 0.5% or more ({fitted} stock-weekends, brighter dots; lighter dots are
               smaller moves, not used): slope <span className="tabular font-mono text-fg">{num(F.weekend_slope.estimate)}</span> (95%
               range {range(F.weekend_slope, num)}), and the median share of the move still there was{" "}
               <span className="tabular font-mono text-fg">{num(wkFade.estimate)}</span> ({range(wkFade, num)}). 1 would mean the whole
@@ -63,7 +63,7 @@ export default function FindingPage() {
             </>
           }
         >
-          <MoveScatter points={points} />
+          <MoveScatter points={points} fit={{ slope: F.weekend_fit_line.slope, intercept: 100 * F.weekend_fit_line.intercept }} />
         </ChartFrame>
       </Step>
 

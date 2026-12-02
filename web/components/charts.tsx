@@ -37,7 +37,10 @@ export function ChartFrame({ title, period, summary, children, caption }: {
 
 export type Point = { symbol: string; date: string; m: number; g: number };
 
-export function MoveScatter({ points, limit = 10, fitMin = 0.5 }: { points: Point[]; limit?: number; fitMin?: number }) {
+/** fit: the pre-registered fitted line in % units (g = intercept + slope * m), drawn across the visible range. */
+export function MoveScatter({ points, fit, limit = 10, fitMin = 0.5 }: {
+  points: Point[]; fit?: { slope: number; intercept: number }; limit?: number; fitMin?: number;
+}) {
   const W = 400, H = 340, L = 34, R = 10, T = 12, B = 34;
   const x = (v: number) => L + ((Math.max(-limit, Math.min(limit, v)) + limit) / (2 * limit)) * (W - L - R);
   const y = (v: number) => T + (1 - (Math.max(-limit, Math.min(limit, v)) + limit) / (2 * limit)) * (H - T - B);
@@ -64,11 +67,22 @@ export function MoveScatter({ points, limit = 10, fitMin = 0.5 }: { points: Poin
           {t !== 0 ? <text x={L - 5} y={y(t) + 3} textAnchor="end">{`${signed(t, 0)}%`}</text> : null}
         </g>
       ))}
-      {/* the "move fully held" diagonal (g = m) */}
-      <line x1={x(-limit)} y1={y(-limit)} x2={x(limit)} y2={y(limit)} stroke={LIME} strokeWidth="1.25" strokeDasharray="4 4" opacity="0.8" />
-      <text x={x(limit) - 4} y={y(limit) + 12} textAnchor="end" fontSize="9.5" fill={LIME} fontFamily="var(--font-jetbrains-mono)">move fully held</text>
+      {/* the "move fully held" diagonal (g = m): grey, dotted */}
+      <line x1={x(-limit)} y1={y(-limit)} x2={x(limit)} y2={y(limit)} stroke={MUTED} strokeWidth="1" strokeDasharray="1.5 3" strokeLinecap="round" />
+      <text x={x(limit) - 4} y={y(limit) + 12} textAnchor="end" fontSize="9.5" fill={MUTED} fontFamily="var(--font-jetbrains-mono)">move fully held</text>
       {faint.map((p, i) => dot(p, i, true))}
       {main.map((p, i) => dot(p, i, false))}
+      {/* the pre-registered fitted line: thin, dashed, lime; drawn over the dots */}
+      {fit ? (
+        <>
+          <line x1={x(-limit)} y1={y(fit.intercept - fit.slope * limit)} x2={x(limit)} y2={y(fit.intercept + fit.slope * limit)}
+            stroke={LIME} strokeWidth="1.25" strokeDasharray="5 4" />
+          <text x={x(limit) - 4} y={y(fit.intercept + fit.slope * limit) - 7} textAnchor="end" fontSize="9.5" fill={LIME}
+            fontFamily="var(--font-jetbrains-mono)" paintOrder="stroke" stroke="#0c0c0c" strokeWidth="3">
+            fitted line (moves of 0.5% or more)
+          </text>
+        </>
+      ) : null}
       <text x={(L + W - R) / 2} y={H - 4} textAnchor="middle" fontSize="9.5" fill={MUTED} fontFamily="var(--font-jetbrains-mono)">
         Weekend move, Friday close to Sunday 20:00 UTC
       </text>
