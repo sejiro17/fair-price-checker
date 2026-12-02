@@ -98,7 +98,7 @@ After a weekend rally of 1% or more in the five most volatile stocks (MSTRx, CRC
 
   | Status | When (New York time) | Draft context line | Backed by |
   |---|---|---|---|
-  | **Market open** | Trading days, 09:30 to 16:00 | "The real market is open. At the close, this token's price has typically been within about 0.1% of the official price." | Validation: median gap 0.13% at the official close, **5 assets only**. Not analysed during the trading day. |
+  | **Market open** | Trading days, 09:30 to 16:00 | "Real market open: token tracks the share (validated against official closes, median gap 0.13%)." | Validation: median gap 0.13% at the official close, **5 assets only**. Not analysed during the trading day. |
   | **Weeknight** | Close on Mon to Thu, to the next morning's open | "Past weeknight moves in tokenized stocks have typically held until the next morning's open." | Weeknight results for the 14 stocks: median share kept 1.03 (0.85 to 1.18), 264 nights. |
   | **Weekend** | Friday's close to Monday's open | Depends on the token's weekend move so far, measured against its own Friday close. See the live weekend lines below. | Primary 2 for the 14 stocks. |
 
@@ -110,17 +110,17 @@ After a weekend rally of 1% or more in the five most volatile stocks (MSTRx, CRC
   |---|---|---|
   | **Drop of 1% or more** | "After past weekend drops this big, Sunday sellers got on average about 1.2% less than the price 30 minutes after Monday's open." | Primary 2, all stocks: 1.15% (0.49% to 1.76%), 92 stock-weekends from 29 weekends. **Shown with** its range and sample size, as the existing app rule requires. |
   | **Rise of 1% or more** | "Past weekend rallies this big showed no clear pattern across stocks." | Primary 2, all stocks: buyer overpay 1.00% (−0.05% to 1.92%), 177 stock-weekends from 59 weekends. The interval includes 0. |
-  | **Move under 1%** | "Small weekend moves: mostly noise." | **Open: not backed by a primary result.** It rests on the secondary move-size results from v2 (for example, weekend moves under 0.5% held their direction 56% of the time, against 54.5% for always guessing "up"). |
+  | **Move under 1%** | "Small weekend move (under 1%)": a neutral label with no claim attached. | **Closed (2 Dec 2026).** It makes no claim, so it needs no backing. It replaces "Small weekend moves: mostly noise", which rested only on secondary results. |
 
   - **Measured from Sunday 20:00 UTC only.** A line shown at another weekend hour uses a result measured at Sunday 20:00 UTC.
   - **The fade figure ("about half remained", 0.48, 0.16 to 0.78) moves to the Weekend Finding page** as background. It is not a live line.
-  - **Open: the "Market open" status line** rests on the validation, not on a primary result. Under the rule above, it needs a decision too.
+  - **Closed (2 Dec 2026): the "Market open" status line is kept, and it states its evidence:** "Real market open: token tracks the share (validated against official closes, median gap 0.13%)." The evidence is the validation (`validation.md`), not a primary result, and the line says so.
 
 ## What the app will and will not say
 
 - It shows **facts with ranges and sample sizes**, and never says "will", "overpriced" or "underpriced".
 - When it shows how often weekend moves held their direction, it shows that **next to how often Monday was simply up**. In this period, always guessing "up" was nearly as accurate as following the weekend move.
-- It calls weekend moves under 1% **mostly noise** and makes no prediction from them.
+- It labels weekend moves under 1% **"Small weekend move (under 1%)"**, with no claim attached, and makes no prediction from them. *(Changed 2 Dec 2026 from "mostly noise", which was not backed by a primary result.)*
 - It makes **no large-move statements for the ETFs** (SPYx and QQQx). They rarely moved 1% or more over a weekend.
 
 ## Limits, in plain English
