@@ -95,7 +95,8 @@ body::after {
 [data-status="open"] .lamp-bulb { fill: #c4b0ff; opacity: 1; }
 [data-status="weeknight"] .lamp-bulb { fill: #c4b0ff; opacity: 0.45; }
 [data-status="weekend"] .lamp-bulb,
-[data-status="holiday"] .lamp-bulb { fill: #2a2a2a; opacity: 1; }
+[data-status="holiday"] .lamp-bulb,
+[data-status="off"] .lamp-bulb { fill: #2a2a2a; opacity: 1; }
 
 @keyframes pulse {
   0%, 100% { opacity: 1; }

@@ -29,7 +29,7 @@ export async function AssetListLive() {
   const live = await getLive();
   const { status, lastClose } = live.state;
   return (
-    <section className="mt-14 md:mt-20" aria-labelledby="assets-title">
+    <section id="tokens" className="mt-14 scroll-mt-6 md:mt-20" aria-labelledby="assets-title">
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line pb-4 md:mb-6">
         <h2 id="assets-title" className="font-serif text-3xl">Tokenized stocks</h2>
         <p className="tabular font-mono text-[11px] text-muted">Change since the last official close: {formatClose(lastClose)}</p>

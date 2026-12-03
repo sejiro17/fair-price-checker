@@ -256,3 +256,5 @@ Nights with D before 1 Aug 2026 are the discovery set; nights on or after that d
 ## Sensitivity check: stale prices (added 3 Dec 2026, after the data check, before computing)
 
 A stock-weekend or stock-night is flagged as possibly stale if any price point the measure uses (F, W and M for weekends; the matching close, night and open points for nights) falls inside a run of 4 or more consecutive hourly points with exactly the same token price. The published results stay the primary results; this check re-runs the primary measures without flagged cases and is reported alongside them, whatever it shows.
+
+Note (3 Dec 2026): to avoid republishing raw CoinGecko prices, the committed panel files now hold m and g as percentages (m_pct, g_pct) instead of prices. Full panels are kept locally. All results were re-run and are byte-identical.

@@ -1,12 +1,18 @@
 import "server-only";
 import { connection } from "next/server";
-import { fetchJson, permanent, resilient, report, type LiveResult } from "@/lib/livefetch";
+import { fetchJson, HttpError, permanent, resilient, report, type LiveResult } from "@/lib/livefetch";
 
 // Live CoinGecko data, fetched and cached on the server only. The API key comes from the
 // COINGECKO_API_KEY environment variable and is never sent to the browser or written to logs.
 // Retries, the last good snapshot and logging live in lib/livefetch.ts.
+//
+// Free fallback: if COINGECKO_DEMO_API_KEY is set and the Pro API rejects the key (401 or 403, e.g. once the
+// Analyst plan ends), requests go to the free Demo API instead, and Pro is tried again after an hour. All three
+// endpoints used here are on the Demo plan. Without COINGECKO_DEMO_API_KEY, nothing changes.
 
-const BASE = "https://pro-api.coingecko.com/api/v3";
+const PRO = "https://pro-api.coingecko.com/api/v3";
+const DEMO = "https://api.coingecko.com/api/v3";
+const PRO_RECHECK = 60 * 60_000; // after Pro rejects the key, use Demo for an hour before trying Pro again
 const PRICE_TTL = 60_000; // current prices: reused for 60 seconds
 const POOL_TTL = 5 * 60_000; // Solana pools: reused for 5 minutes
 const CLOSE_RETRY = 5 * 60_000; // a close that could not be fetched is retried after 5 minutes
@@ -14,11 +20,30 @@ const HOUR = 3_600_000;
 
 export type Prices = { prices: Record<string, number> };
 
+let proRejectedAt: number | null = null; // when Pro last rejected the key (this instance), else null
+
 async function get(path: string, params: Record<string, string>): Promise<unknown> {
-  const key = process.env.COINGECKO_API_KEY;
-  if (!key) throw new Error("COINGECKO_API_KEY is not set");
-  return fetchJson(`${BASE}${path}?${new URLSearchParams(params)}`,
-    { "x-cg-pro-api-key": key, accept: "application/json" }, `CoinGecko ${path.split("/")[1]}`);
+  const proKey = process.env.COINGECKO_API_KEY;
+  const demoKey = process.env.COINGECKO_DEMO_API_KEY;
+  const query = `${path}?${new URLSearchParams(params)}`;
+  const label = `CoinGecko ${path.split("/")[1]}`;
+  const demo = (key: string) =>
+    fetchJson(`${DEMO}${query}`, { "x-cg-demo-api-key": key, accept: "application/json" }, `${label} (Demo)`);
+
+  const proResting = proRejectedAt !== null && Date.now() - proRejectedAt < PRO_RECHECK;
+  if (demoKey && (!proKey || proResting)) return demo(demoKey);
+  if (!proKey) throw new Error("COINGECKO_API_KEY is not set");
+  try {
+    const data = await fetchJson(`${PRO}${query}`, { "x-cg-pro-api-key": proKey, accept: "application/json" }, label);
+    proRejectedAt = null;
+    return data;
+  } catch (err) {
+    const rejected = err instanceof HttpError && (err.status === 401 || err.status === 403);
+    if (!demoKey || !rejected) throw err;
+    if (proRejectedAt === null) console.warn(`[CoinGecko] Pro API rejected the key (${err.status}); using the Demo API`);
+    proRejectedAt = Date.now();
+    return demo(demoKey);
+  }
 }
 
 const closeCache = new Map<string, { at: number; value: number | null; pending?: Promise<number | null> }>();

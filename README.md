@@ -107,11 +107,11 @@ The Long Tail Builder Kit's [Tokenized stocks on Solana](https://faint-thicket-5
 ## Run it yourself
 
 ```bash
-git clone https://github.com/sejiro17/fair-price-checker.git
-cd fair-price-checker
+git clone https://github.com/sejiro17/lightout.git
+cd lightout
 ```
 
-**API keys.** Copy `.env.example` to `.env` (for the Python scripts) and to `web/.env.local` (for the website), then add your own `COINGECKO_API_KEY` (a CoinGecko plan with Pro API access) and, optionally, `JUPITER_API_KEY` (without it, Jupiter's keyless limit applies). Never commit these files; they are ignored by git.
+**API keys.** Copy `.env.example` to `.env` (for the Python scripts) and to `web/.env.local` (for the website), then add your own `COINGECKO_API_KEY` (a CoinGecko plan with Pro API access) and, optionally, `JUPITER_API_KEY` (without it, Jupiter's keyless limit applies) and `COINGECKO_DEMO_API_KEY` (a free CoinGecko Demo key: the website switches to it if the Pro API rejects `COINGECKO_API_KEY`). Never commit these files; they are ignored by git.
 
 ### The Python analysis
 

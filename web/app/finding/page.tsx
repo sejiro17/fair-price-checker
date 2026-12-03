@@ -1,11 +1,15 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ChartFrame, MoveScatter, RangeChart, RatioBars } from "@/components/charts";
 import { LampDrawing } from "@/components/Lamp";
+import { pageMeta } from "@/lib/meta";
 import { ATTRIBUTION, FINDINGS, LINES, WEEKEND_VOLUME, type Result } from "@/lib/content";
 import { RESEARCH_PERIOD, stockWeekendPoints } from "@/lib/research";
 
-export const metadata: Metadata = { title: "The weekend finding" };
+export const metadata = pageMeta({
+  title: "The weekend finding · Lightout",
+  description: "What happened to tokenized stock prices on Solana between Friday's close and Monday's open, Jul 2025 to Nov 2026.",
+  path: "/finding",
+});
 
 const pct = (x: number, dp = 2) => `${x < 0 ? "−" : ""}${Math.abs(x * 100).toFixed(dp)}%`;
 const num = (x: number) => `${x < 0 ? "−" : ""}${Math.abs(x).toFixed(2)}`;

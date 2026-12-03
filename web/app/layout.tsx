@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import Link from "next/link";
 import { LogoMark } from "@/components/Lamp";
+import { SITE_NAME, SITE_URL } from "@/lib/meta";
 import "./globals.css";
 
 const serif = Instrument_Serif({ variable: "--font-instrument-serif", subsets: ["latin"], weight: "400" });
@@ -9,8 +10,11 @@ const sans = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const mono = JetBrains_Mono({ variable: "--font-jetbrains-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "Lightout", template: "%s · Lightout" },
-  description: "Tokenized stock prices, and what happened in past weekends while Wall Street was closed.",
+  metadataBase: new URL(SITE_URL), // share links and canonical URLs use the main address
+  title: { default: "Lightout · Tokenized stocks when Wall Street is closed", template: "%s · Lightout" },
+  description: "Tokenized stock prices on Solana, and what happened in past weekends while Wall Street was closed.",
+  openGraph: { siteName: SITE_NAME, type: "website" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: "#0a0a0a" };

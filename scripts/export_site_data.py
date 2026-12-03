@@ -37,6 +37,9 @@ LINES = {
     "weekend_small": "Small weekend move (under 1%)",
     "finding_rally": "Weekend rallies pointed the same way, with buyers paying more, but the evidence was not clear "
                      "enough to claim.",
+    # Share cards: the headline's own clause (the card capitalises the first letter).
+    "card_drop": "after a weekend drop of 1% or more, Sunday sellers got on average about 1.2% less than the price "
+                 "30 minutes after Monday's open.",
 }
 
 
@@ -104,8 +107,9 @@ def weekend_volume():
 
 
 def main():
+    words = SUMMARY.replace("**", "")  # bold markers are formatting, not words
     for key, line in LINES.items():
-        assert line in SUMMARY, f"{key} is not word for word in findings_summary.md"
+        assert line in words, f"{key} is not word for word in findings_summary.md"
     validation = (ROOT / "validation.md").read_text()
     assert "**0.126%**" in validation and "**0.543%**" in validation, "validation.md figures changed"
 

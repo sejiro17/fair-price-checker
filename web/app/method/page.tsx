@@ -1,9 +1,13 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { FINDINGS } from "@/lib/content";
+import { pageMeta } from "@/lib/meta";
 import { RESEARCH_PERIOD } from "@/lib/research";
 
-export const metadata: Metadata = { title: "Method" };
+export const metadata = pageMeta({
+  title: "Method · Lightout",
+  description: "The data, rules and checks behind every historical number on Lightout.",
+  path: "/method",
+});
 
 const pct = (x: number, dp = 2) => `${(x * 100).toFixed(dp)}%`;
 

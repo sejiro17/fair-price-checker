@@ -13,6 +13,7 @@ import {
   ASSETS, ATTRIBUTION, findAsset, LINKS, STATUS_LABEL, STATUS_LINES, WEEKEND_VOLUME, weekendLine, type Asset,
 } from "@/lib/content";
 import { getCosts } from "@/lib/jupiter";
+import { pageMeta } from "@/lib/meta";
 import { getLive } from "@/lib/live";
 import { formatClose } from "@/lib/market";
 import { PastWeekends } from "@/components/charts";
@@ -24,7 +25,13 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/stock/[symbol]">): Promise<Metadata> {
   const asset = findAsset((await params).symbol);
-  return { title: asset ? `${asset.symbol} · ${asset.name}` : "Not found" };
+  if (!asset) notFound(); // unknown token: the root not-found page, with its own title
+  const kind = asset.type === "etf" ? "ETF" : "stock";
+  return pageMeta({
+    title: `${asset.symbol} · Lightout`,
+    description: `${asset.name} (${asset.ticker}) as a tokenized ${kind} on Solana: live price, cost to trade and past weekends while Wall Street was closed.`,
+    path: `/stock/${asset.symbol}`,
+  });
 }
 
 const usdShort = (x: number) =>
