@@ -78,7 +78,7 @@ After a weekend rally of 1% or more in the five most volatile stocks (MSTRx, CRC
 - **Every % in the app is measured against the token's own Friday close.** The app never compares the token's price directly with the real share price.
 - **Second clause (added 2 Dec 2026, with the liquidity warning):**
   - Weekend and weeknight figures are measured against the token's own last official close.
-  - Live trading costs, shown as "cost to trade now", are measured against the token's current price, and are labelled that way.
+  - Live trading costs, shown as "cost to trade now", are Jupiter's price impact for each quote. The quote against Jupiter's current price is a secondary line, labelled "vs Jupiter price". *(Changed 3 Dec 2026: the cost itself used to be measured against the current price, so it could be negative.)*
 - **Why:** the token drifts above the official price over time for some assets (SPY by about +0.5% by late 2026, AAPL by about +0.3%), while TSLA stays flat. Reinvested dividends may explain this, but that has not been confirmed. A direct comparison would make this drift look like a weekend premium.
 - **The Method page will say** that token prices may include reinvested dividends, so they can differ from the share price.
 

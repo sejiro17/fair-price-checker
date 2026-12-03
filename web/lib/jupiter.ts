@@ -18,8 +18,14 @@ const USDC_DECIMALS = 6;
 const TTL = 60_000;
 export const TRADE_SIZES = [100, 1_000] as const;
 
-/** sellImpactPct: Jupiter's own price-impact figure for the sell quote, in % (what scripts/quote_check.py reports as "impact"). */
-export type Cost = { usd: number; buyPct: number | null; sellPct: number | null; sellImpactPct: number | null };
+/**
+ * buyImpactPct and sellImpactPct: Jupiter's own price-impact figure for each quote, in % (what scripts/quote_check.py
+ * reports as "impact"). This is the cost shown on the site. buyPct and sellPct: the quote against Jupiter's current
+ * price, shown as a secondary "vs Jupiter price" line; it can be negative when a quote beats that price.
+ */
+export type Cost = {
+  usd: number; buyPct: number | null; sellPct: number | null; buyImpactPct: number | null; sellImpactPct: number | null;
+};
 export type Costs = { price: number; costs: Cost[] };
 
 /** Where a token page keeps its last good quotes (lib/livefetch.ts). */
@@ -66,11 +72,12 @@ async function quote(inputMint: string, outputMint: string, amount: bigint): Pro
 }
 
 /**
- * Effective cost against Jupiter's current price, in %. Positive means it costs you.
+ * The cost of each trade is Jupiter's price impact for its quote. Alongside it, each quote against Jupiter's current
+ * price, in % (positive: worse than that price):
  *   buy:  (USDC spent / tokens received) / price - 1
  *   sell: 1 - USDC received / (USD value of the tokens sold at the current price)
  * Quotes include DEX fees; they exclude slippage beyond the quote and Solana network fees.
- * Costs are only computed against a fresh price: if Jupiter's price is delayed or every quote fails, the whole
+ * Everything is only computed against a fresh price: if Jupiter's price is delayed or every quote fails, the whole
  * table falls back to its own last good snapshot, so prices and quotes always come from the same moment.
  */
 export async function getCosts(mint: string, allMints: string[]): Promise<LiveResult<Costs> | null> {
@@ -94,7 +101,9 @@ export async function getCosts(mint: string, allMints: string[]): Promise<LiveRe
       const sellTokens = Math.round((usd / info.usdPrice) * Number(unit)) / Number(unit);
       const buyPct = bought ? (usd / (Number(bought) / Number(unit)) / info.usdPrice - 1) * 100 : null;
       const sellPct = received ? (1 - Number(received) / 10 ** USDC_DECIMALS / (sellTokens * info.usdPrice)) * 100 : null;
-      return { usd, buyPct, sellPct, sellImpactPct: results[2 * i + 1]?.impactPct ?? null };
+      return {
+        usd, buyPct, sellPct, buyImpactPct: results[2 * i]?.impactPct ?? null, sellImpactPct: results[2 * i + 1]?.impactPct ?? null,
+      };
     });
     if (costs.every((c) => c.buyPct === null && c.sellPct === null)) throw new UpstreamError("every Jupiter quote failed");
     return { price: info.usdPrice, costs };

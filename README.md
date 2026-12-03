@@ -29,7 +29,7 @@ These are historical averages, not advice. Charts: [/finding](https://lightoutap
 - **Live market status.** A street lamp that is lit while the US market is open, dimmed on weeknights and off at weekends and on holidays, with the visitor's local time, New York time and a countdown to the next open or close.
 - **Live prices since the official close.** Every token's current price and its change since the last official close, in a list and a scrolling ticker.
 - **Research context.** Each market status comes with a line backed by the research. At weekends, stock cards show the weekend result for moves of 1% or more, with its range and sample size. There is no such line for the ETFs.
-- **Live cost to trade.** On each stock page, Jupiter quotes for buying and selling $100 and $1,000 of the token, as a cost against Jupiter's current price.
+- **Live cost to trade.** On each stock page, Jupiter's price impact for buying and selling $100 and $1,000 of the token, with each quote against Jupiter's current price as a secondary line.
 - **Solana pools.** The token's top Solana pools against USDC, USDT or SOL, by liquidity.
 - **Research pages.** [/finding](https://lightoutapp.vercel.app/finding) shows the results as charts, [/method](https://lightoutapp.vercel.app/method) explains the data, rules and checks, and each stock page lists its own past weekends.
 
@@ -73,7 +73,7 @@ The site credits its sources where the data appears: "Data provided by CoinGecko
 
 - **Token mint addresses.** Every token is the xStocks token on Solana. Its mint address, from CoinGecko's platform list, is shown on its stock page with a copy button.
 - **Solana pool data.** The top pools for each token, from CoinGecko's on-chain endpoints.
-- **Live Jupiter quotes.** For $100 and $1,000, a quote to buy the token with USDC and a quote to sell the same dollar amount back to USDC, from Jupiter's public quote API. The cost is shown against Jupiter's current price. DEX fees are included; Solana network fees are not.
+- **Live Jupiter quotes.** For $100 and $1,000, a quote to buy the token with USDC and a quote to sell the same dollar amount back to USDC, from Jupiter's public quote API. The cost shown is Jupiter's price impact; each quote against Jupiter's current price is a secondary line, which includes DEX fees but not Solana network fees.
 - **Links.** "Trade on Jupiter" opens a Jupiter swap from USDC into the token, and "View on Solana Explorer" opens the mint address.
 - **Weekend pool-volume research.** Weekend pool volume is clearly lower than weekday volume for all 5 xStocks tokens checked (median weekend volume 23% to 36% of weekday; [liquidity_check.md](liquidity_check.md)). Volume is not trading cost.
 

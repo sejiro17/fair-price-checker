@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense, type ReactNode } from "react";
+import { Fragment, Suspense, type ReactNode } from "react";
 import { changeText, EtfPill, money, toneOf } from "@/components/AssetCard";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { CopyButton } from "@/components/CopyButton";
@@ -37,6 +37,8 @@ export async function generateMetadata({ params }: PageProps<"/stock/[symbol]">)
 const usdShort = (x: number) =>
   x >= 1e6 ? `$${(x / 1e6).toFixed(2)}M` : x >= 1e3 ? `$${(x / 1e3).toFixed(1)}K` : `$${x.toFixed(0)}`;
 const pctCost = (x: number | null) => (x === null ? "—" : `${x < -0.005 ? "−" : ""}${Math.abs(x).toFixed(2)}%`);
+/** A comparison, not a cost: always signed, so "−0.38%" reads as "below that price". */
+const pctVs = (x: number | null) => (x === null ? "—" : `${x > 0.005 ? "+" : x < -0.005 ? "−" : ""}${Math.abs(x).toFixed(2)}%`);
 const shortMint = (m: string) => `${m.slice(0, 4)}…${m.slice(-4)}`;
 
 function Section({ title, kicker, children }: { title: ReactNode; kicker?: string; children: ReactNode }) {
@@ -97,7 +99,7 @@ async function HeaderLive({ asset }: { asset: Asset }) {
   );
 }
 
-/** Cost to trade now: Jupiter quotes for $100 and $1,000, buy and sell. */
+/** Cost to trade now: Jupiter's price impact for $100 and $1,000, buy and sell, each with its quote vs Jupiter's price. */
 async function CostsLive({ asset }: { asset: Asset }) {
   const result = await getCosts(asset.mint, ASSETS.map((a) => a.mint));
   if (!result) {
@@ -121,11 +123,18 @@ async function CostsLive({ asset }: { asset: Asset }) {
           </thead>
           <tbody>
             {data.costs.map((c) => (
-              <tr key={c.usd} className="border-b border-line last:border-b-0">
-                <td className="tabular px-4 py-4 text-fg sm:px-6">{money(c.usd).replace(".00", "")}</td>
-                <td className="tabular px-4 py-4 text-right text-fg sm:px-6">{pctCost(c.buyPct)}</td>
-                <td className="tabular px-4 py-4 text-right text-fg sm:px-6">{pctCost(c.sellPct)}</td>
-              </tr>
+              <Fragment key={c.usd}>
+                <tr>
+                  <td className="tabular px-4 pt-4 text-fg sm:px-6">{money(c.usd).replace(".00", "")}</td>
+                  <td className="tabular px-4 pt-4 text-right text-fg sm:px-6">{pctCost(c.buyImpactPct ?? null)}</td>
+                  <td className="tabular px-4 pt-4 text-right text-fg sm:px-6">{pctCost(c.sellImpactPct ?? null)}</td>
+                </tr>
+                <tr className="border-b border-line text-[11px] text-muted last:border-b-0">
+                  <td className="px-4 pb-4 pt-1 sm:px-6">vs Jupiter price</td>
+                  <td className="tabular px-4 pb-4 pt-1 text-right sm:px-6">{pctVs(c.buyPct)}</td>
+                  <td className="tabular px-4 pb-4 pt-1 text-right sm:px-6">{pctVs(c.sellPct)}</td>
+                </tr>
+              </Fragment>
             ))}
           </tbody>
         </table>
@@ -135,9 +144,7 @@ async function CostsLive({ asset }: { asset: Asset }) {
       </p>
       {result.delayed ? <DelayNote label="Quotes delayed" at={result.fetchedAt} className="mt-1" /> : null}
       <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-muted">
-        Costs are measured against this price, trading with USDC on Solana. It can differ slightly from the price above,
-        which CoinGecko combines across chains and venues. A negative figure means the quote was slightly better than this
-        price. Quotes include DEX fees, but not Solana network fees or slippage beyond the quote. Updated every minute.
+        Buy and sell are Jupiter&rsquo;s price impact; vs Jupiter price compares each quote with the price above, so it can be negative.
       </p>
     </>
   );
