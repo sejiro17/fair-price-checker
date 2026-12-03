@@ -36,7 +36,9 @@ export async function generateMetadata({ params }: PageProps<"/stock/[symbol]">)
 
 const usdShort = (x: number) =>
   x >= 1e6 ? `$${(x / 1e6).toFixed(2)}M` : x >= 1e3 ? `$${(x / 1e3).toFixed(1)}K` : `$${x.toFixed(0)}`;
-const pctCost = (x: number | null) => (x === null ? "—" : `${x < -0.005 ? "−" : ""}${Math.abs(x).toFixed(2)}%`);
+/** Price impact: an impact that rounds to 0.00% is shown as "<0.01%". */
+const pctImpact = (x: number | null) =>
+  x === null ? "—" : Math.abs(x) < 0.005 ? "<0.01%" : `${x < 0 ? "−" : ""}${Math.abs(x).toFixed(2)}%`;
 /** A comparison, not a cost: always signed, so "−0.38%" reads as "below that price". */
 const pctVs = (x: number | null) => (x === null ? "—" : `${x > 0.005 ? "+" : x < -0.005 ? "−" : ""}${Math.abs(x).toFixed(2)}%`);
 const shortMint = (m: string) => `${m.slice(0, 4)}…${m.slice(-4)}`;
@@ -99,7 +101,7 @@ async function HeaderLive({ asset }: { asset: Asset }) {
   );
 }
 
-/** Cost to trade now: Jupiter's price impact for $100 and $1,000, buy and sell, each with its quote vs Jupiter's price. */
+/** Price impact, before fees: Jupiter's price impact for $100 and $1,000, buy and sell, each with its quote vs Jupiter's price. */
 async function CostsLive({ asset }: { asset: Asset }) {
   const result = await getCosts(asset.mint, ASSETS.map((a) => a.mint));
   if (!result) {
@@ -126,8 +128,8 @@ async function CostsLive({ asset }: { asset: Asset }) {
               <Fragment key={c.usd}>
                 <tr>
                   <td className="tabular px-4 pt-4 text-fg sm:px-6">{money(c.usd).replace(".00", "")}</td>
-                  <td className="tabular px-4 pt-4 text-right text-fg sm:px-6">{pctCost(c.buyImpactPct ?? null)}</td>
-                  <td className="tabular px-4 pt-4 text-right text-fg sm:px-6">{pctCost(c.sellImpactPct ?? null)}</td>
+                  <td className="tabular px-4 pt-4 text-right text-fg sm:px-6">{pctImpact(c.buyImpactPct ?? null)}</td>
+                  <td className="tabular px-4 pt-4 text-right text-fg sm:px-6">{pctImpact(c.sellImpactPct ?? null)}</td>
                 </tr>
                 <tr className="border-b border-line text-[11px] text-muted last:border-b-0">
                   <td className="px-4 pb-4 pt-1 sm:px-6">vs Jupiter price</td>
@@ -272,7 +274,7 @@ async function StockBody({ params }: { params: PageProps<"/stock/[symbol]">["par
 
       <Suspense fallback={box("h-56")}><HeaderLive asset={asset} /></Suspense>
 
-      <Section title={<>Cost to trade now <span className="font-mono text-xs tracking-normal text-muted md:text-sm">&middot; estimated by Jupiter</span></>} kicker="Solana · USDC">
+      <Section title={<>Price impact, before fees <span className="font-mono text-xs tracking-normal text-muted md:text-sm">&middot; estimated by Jupiter</span></>} kicker="Solana · USDC">
         <Suspense fallback={box("h-40")}><CostsLive asset={asset} /></Suspense>
       </Section>
 

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 // The homepage's Sunday check: the finding card's seller figure (weekend_drop) applied to $100 or $1,000, plus the
-// live sell cost on Jupiter for the chosen stock and amount. The figure is the 14-stock average: one stock's own
+// live sell impact on Jupiter, before fees, for the chosen stock and amount. The figure is the 14-stock average: one stock's own
 // weekends are too few to stand alone (findings_summary.md), so it does not change with the stock.
 // The live cost (Jupiter's sell price impact) comes from /api/sunday-cost each time the stock or amount changes,
 // including the first view; the server reuses quotes up to 10 minutes old and caps its Jupiter calls (lib/jupiter.ts).
@@ -16,7 +16,8 @@ const AMOUNTS = [100, 1_000];
 const UNAVAILABLE: LiveCost = { unavailable: true };
 const amountLabel = (usd: number) => `$${String(usd).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
 const dollars = (x: number) => `$${(Math.round(x * 10) / 10).toFixed(2)}`; // to the nearest 10 cents ("about")
-const cost = (x: number) => `${x < -0.005 ? "−" : ""}${Math.abs(x).toFixed(2)}%`;
+/** An impact that rounds to 0.00% is shown as "<0.01%". */
+const impact = (x: number) => (Math.abs(x) < 0.005 ? "<0.01%" : `${x < 0 ? "−" : ""}${Math.abs(x).toFixed(2)}%`);
 
 const focus = "focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-lilac";
 
@@ -60,14 +61,14 @@ export function SundayCheck({ stocks, seller }: { stocks: string[]; seller: Sell
         </div>
       </div>
       <p aria-live="polite" className="mt-5 font-serif text-[1.7rem] leading-tight text-fg sm:text-3xl">
-        About <span className="tabular">{dollars(amount * seller.estimate)}</span> less than Monday
+        About <span className="tabular">{dollars(amount * seller.estimate)}</span> less than Monday&rsquo;s price
       </p>
       <p className="tabular mt-1 font-mono text-[11px] text-muted">
         range {dollars(amount * seller.ci_low)} to {dollars(amount * seller.ci_high)}
       </p>
       <p aria-live="polite" className="mt-4 font-mono text-[12px] text-muted">
         {now && "unavailable" in now ? "Live cost unavailable right now" : (
-          <>Live sell cost on Jupiter: <span className="tabular text-fg">{now ? cost(now.pct) : "—"}</span></>
+          <>Live sell impact on Jupiter, before fees: <span className="tabular text-fg">{now ? impact(now.pct) : "—"}</span></>
         )}
       </p>
       <p className="mt-4 font-mono text-[10.5px] leading-relaxed text-muted">

@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { fetchJson, peek, readShared, report, resilient, UpstreamError, writeShared, type LiveResult } from "@/lib/livefetch";
 import { nyDate } from "@/lib/market";
 
-// "Cost to trade now · estimated by Jupiter": buy and sell quotes for $100 and $1,000 in USDC on Solana,
+// "Price impact, before fees · estimated by Jupiter": buy and sell quotes for $100 and $1,000 in USDC on Solana,
 // from Jupiter's free keyless API (same approach as scripts/quote_check.py). Server-side, reused 60 seconds.
 // Retries, the last good snapshot and logging live in lib/livefetch.ts.
 // Endpoints checked on 2 Dec 2026 against developers.jup.ag: Price API v3 (`ids`, returns usdPrice and decimals)
@@ -110,7 +110,7 @@ export async function getCosts(mint: string, allMints: string[]): Promise<LiveRe
   });
 }
 
-// The homepage's Sunday check asks for one token's live sell cost when a visitor picks a stock or an amount.
+// The homepage's Sunday check asks for one token's live sell impact when a visitor picks a stock or an amount.
 // It reuses the token's quotes if they are at most 10 minutes old (fetched by a token page or by the check).
 // Otherwise it refreshes them through getCosts, the token pages' own cached function: one price call and four quotes
 // (buy and sell, $100 and $1,000), so both amounts come from one refresh. One refresh per token at a time on each

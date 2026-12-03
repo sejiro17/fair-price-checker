@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { ASSETS } from "@/lib/content";
 import { sellImpact, TRADE_SIZES } from "@/lib/jupiter";
 
-// The Sunday check's live sell cost for one stock and amount: Jupiter's sell price impact (lib/jupiter.ts, sellImpact),
+// The Sunday check's live sell impact for one stock and amount: Jupiter's sell price impact (lib/jupiter.ts, sellImpact),
 // from quotes at most 10 minutes old or one capped refresh. Only the 14 stocks and the two trade sizes are accepted.
 
 const STOCKS = ASSETS.filter((a) => a.type === "stock");
