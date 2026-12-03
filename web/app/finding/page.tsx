@@ -50,8 +50,8 @@ function Scatter({ last }: { last: LastWeekend | null }) {
           dashed line is the pre-registered fit, which uses weekend moves of 0.5% or more ({fitted} stock-weekends, brighter dots; lighter dots are
           smaller moves, not used): slope <span className="tabular font-mono text-fg">{num(F.weekend_slope.estimate)}</span> (95%
           range {range(F.weekend_slope, num)}), and the median share of the move still there was{" "}
-          <span className="tabular font-mono text-fg">{num(wkFade.estimate)}</span> ({range(wkFade, num)}). 1 would mean the whole
-          move held; 0, none of it. {beyond > 0 ? `${beyond} dots beyond ±10% are drawn at the edge.` : null}
+          <span className="tabular font-mono text-fg">{num(wkFade.estimate)}</span> ({range(wkFade, num)}). The ranges show how much
+          each figure could shift if we had measured different weekends. 1 would mean the whole move held; 0, none of it. {beyond > 0 ? `${beyond} dots beyond ±10% are drawn at the edge.` : null}
         </>
       }
     >
@@ -91,6 +91,12 @@ export default function FindingPage() {
 
       {/* b. Scatter (last weekend's rings stream in; the fallback is the same chart without them) */}
       <Step n="01" takeaway="Weekend moves in tokenized stocks typically fade by about half by early Monday.">
+        <p className="mt-5 max-w-2xl text-[16px] leading-relaxed text-fg/90">
+          Each dot is one stock over one weekend. Left to right is its weekend move from Friday&rsquo;s close to Sunday 20:00 UTC
+          (left: it fell; right: it rose), and bottom to top is its price change from Friday&rsquo;s close to 30 minutes after
+          Monday&rsquo;s open. A dot near the top means the Monday price was well above Friday&rsquo;s close; a dot near zero, on
+          the horizontal middle line, means it was about where Friday closed.
+        </p>
         <Suspense fallback={<Scatter last={null} />}>
           <ScatterLive />
         </Suspense>
