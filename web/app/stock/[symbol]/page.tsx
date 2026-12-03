@@ -7,7 +7,7 @@ import { AutoRefresh } from "@/components/AutoRefresh";
 import { CopyButton } from "@/components/CopyButton";
 import { DelayNote } from "@/components/DelayNote";
 import { Flash, Reveal } from "@/components/Motion";
-import { Unavailable } from "@/components/Live";
+import { DemoNote, Unavailable } from "@/components/Live";
 import { getPools } from "@/lib/coingecko";
 import {
   ASSETS, ATTRIBUTION, findAsset, LINKS, STATUS_LABEL, STATUS_LINES, WEEKEND_VOLUME, weekendLine, type Asset,
@@ -70,6 +70,7 @@ async function HeaderLive({ asset }: { asset: Asset }) {
       <p className="mt-7 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">Price across venues &middot; CoinGecko</p>
       <p className="tabular mt-2 font-mono text-5xl leading-none tracking-tight sm:text-6xl"><Flash value={a.price}>{a.price === null ? "—" : money(a.price)}</Flash></p>
       {live.delayedAt !== null ? <DelayNote label="Prices delayed" at={live.delayedAt} className="mt-2" /> : null}
+      {live.demo && live.pricesOk ? <DemoNote className="mt-2" /> : null}
       <p className="mt-3 font-mono text-xs text-muted">
         <span className={`tabular text-base ${toneOf(a.change)}`}>{a.change === null ? "—" : changeText(a.change)}</span>{" "}
         {a.change === null && a.price !== null ? "last close unavailable" : `since ${formatClose(lastClose)}`}

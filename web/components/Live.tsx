@@ -10,6 +10,11 @@ import { formatClose } from "@/lib/market";
 
 const copy = { headlines: HEADLINES, lines: STATUS_LINES, labels: STATUS_LABEL };
 
+/** Shown only when prices come from CoinGecko's free Demo API, which the site refreshes every 10 minutes. */
+export function DemoNote({ className = "" }: { className?: string }) {
+  return <p className={`font-mono text-[11px] text-muted ${className}`}>Prices update every 10 minutes.</p>;
+}
+
 export function Unavailable() {
   return (
     <p role="status" className="rounded-2xl border border-line bg-[#0c0c0c] px-5 py-4 font-mono text-xs text-muted">
@@ -36,6 +41,7 @@ export async function AssetListLive() {
       </div>
       {!live.pricesOk ? <div className="my-4 md:mb-6 md:mt-0"><Unavailable /></div> : null}
       {live.delayedAt !== null ? <DelayNote label="Prices delayed" at={live.delayedAt} className="my-3 md:-mt-3 md:mb-5" /> : null}
+      {live.demo && live.pricesOk ? <DemoNote className="my-3 md:-mt-3 md:mb-5" /> : null}
       <ul className="md:hidden">
         {live.assets.map((a) => <AssetRow key={a.coinId} asset={a} status={status} commonClose={lastClose} />)}
       </ul>

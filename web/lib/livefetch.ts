@@ -31,6 +31,11 @@ export class UpstreamError extends Error {
   name = "UpstreamError";
 }
 
+/** A call deliberately not made (the CoinGecko Demo budget): expected, and not logged. */
+export class Skipped extends UpstreamError {
+  name = "Skipped";
+}
+
 /** Timeouts, dropped connections, rate limits and server errors: things that happen to any live source. */
 export function isExpected(err: unknown): boolean {
   if (!(err instanceof Error)) return false;
@@ -42,15 +47,18 @@ export function isExpected(err: unknown): boolean {
 }
 
 export function report(tag: string, err: unknown) {
+  if (err instanceof Skipped) return;
   const message = err instanceof Error ? err.message : String(err);
   if (isExpected(err)) console.warn(`[${tag}] ${message}`);
   else console.error(`[${tag}]`, err);
 }
 
-/** GET a JSON document: one try, then one retry with a longer timeout. Throws the last error. */
-export async function fetchJson(url: string, headers: Record<string, string>, label: string): Promise<unknown> {
+/** GET a JSON document: one try, then one retry with a longer timeout (or the given timeouts). Throws the last error. */
+export async function fetchJson(
+  url: string, headers: Record<string, string>, label: string, timeouts: number[] = TIMEOUTS_MS,
+): Promise<unknown> {
   let last: unknown;
-  for (const ms of TIMEOUTS_MS) {
+  for (const ms of timeouts) {
     try {
       const res = await fetch(url, { headers, cache: "no-store", signal: AbortSignal.timeout(ms) });
       if (!res.ok) throw new HttpError(res.status, `${label} returned ${res.status}`);
@@ -65,6 +73,11 @@ export async function fetchJson(url: string, headers: Record<string, string>, la
 
 export type LiveResult<T> = { value: T; fetchedAt: number; delayed: boolean };
 type Snapshot<T> = { value: T; fetchedAt: number };
+
+/** A loaded value that was fetched earlier than now (a shared copy): `resilient` keeps its real fetch time. */
+export class Stamped<T> {
+  constructor(readonly value: T, readonly fetchedAt: number) {}
+}
 
 let store: ReturnType<typeof getCache> | null = null;
 const runtimeCache = () => (store ??= getCache({ namespace: "lightout-live" }));
@@ -94,6 +107,32 @@ async function writeSnapshot<T>(key: string, snap: Snapshot<T>) {
   }
 }
 
+/**
+ * A small record shared by every instance (Runtime Cache), with this instance's memory as the fallback.
+ * Used for the CoinGecko Demo call budget. Never throws: a failed read returns this instance's copy or null.
+ */
+const sharedLocal = new Map<string, { value: unknown; until: number }>();
+
+export async function readShared<T>(key: string): Promise<T | null> {
+  try {
+    const remote = (await runtimeCache().get(key)) as T | null;
+    if (remote != null) return remote;
+  } catch (err) {
+    console.warn(`[shared] could not read the Runtime Cache: ${(err as Error).message}`);
+  }
+  const mine = sharedLocal.get(key);
+  return mine && mine.until > Date.now() ? (mine.value as T) : null;
+}
+
+export async function writeShared<T>(key: string, value: T, ttlSeconds: number) {
+  sharedLocal.set(key, { value, until: Date.now() + ttlSeconds * 1000 });
+  try {
+    await runtimeCache().set(key, value, { ttl: ttlSeconds, name: key });
+  } catch (err) {
+    console.warn(`[shared] could not save to the Runtime Cache: ${(err as Error).message}`);
+  }
+}
+
 /** "cg-prices:nvidia-xstock,tesla-xstock,..." -> "cg-prices nvidia-xs…", for readable log lines. */
 const shortTag = (key: string) => {
   const [kind, rest = ""] = key.split(/:(.*)/);
@@ -108,15 +147,17 @@ const memos = new Map<string, Memo<unknown>>();
  * Within one server instance, a success is reused for `freshMs` and a failure for 15 seconds, so a busy page
  * does not hammer the source. Returns null only when the source failed and no last good snapshot exists.
  */
-export async function resilient<T>(key: string, freshMs: number, load: () => Promise<T>): Promise<LiveResult<T> | null> {
+export async function resilient<T>(
+  key: string, freshMs: number, load: () => Promise<T | Stamped<T>>,
+): Promise<LiveResult<T> | null> {
   const memo = memos.get(key) as Memo<T> | undefined;
   if (memo?.pending) return memo.pending;
   if (memo && Date.now() - memo.at < (memo.ok ? freshMs : FAIL_MEMO_MS)) return memo.result;
 
   const pending = (async (): Promise<LiveResult<T> | null> => {
     try {
-      const value = await load();
-      const snap = { value, fetchedAt: Date.now() };
+      const out = await load();
+      const snap = out instanceof Stamped ? { value: out.value, fetchedAt: out.fetchedAt } : { value: out, fetchedAt: Date.now() };
       await writeSnapshot(key, snap);
       memos.set(key, { at: Date.now(), result: { ...snap, delayed: false }, ok: true });
       return { ...snap, delayed: false };

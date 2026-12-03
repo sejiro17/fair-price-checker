@@ -111,7 +111,7 @@ git clone https://github.com/sejiro17/lightout.git
 cd lightout
 ```
 
-**API keys.** Copy `.env.example` to `.env` (for the Python scripts) and to `web/.env.local` (for the website), then add your own `COINGECKO_API_KEY` (a CoinGecko plan with Pro API access) and, optionally, `JUPITER_API_KEY` (without it, Jupiter's keyless limit applies) and `COINGECKO_DEMO_API_KEY` (a free CoinGecko Demo key: the website switches to it if the Pro API rejects `COINGECKO_API_KEY`). Never commit these files; they are ignored by git.
+**API keys.** Copy `.env.example` to `.env` (for the Python scripts) and to `web/.env.local` (for the website), then add your own `COINGECKO_API_KEY` (a CoinGecko plan with Pro API access) and, optionally, `JUPITER_API_KEY` (without it, Jupiter's keyless limit applies) and `COINGECKO_DEMO_API_KEY` (a free CoinGecko Demo key: the website switches to it if the Pro API rejects `COINGECKO_API_KEY`, and then keeps to a fixed call budget of at most 272 calls a day, with prices refreshing every 10 minutes). Never commit these files; they are ignored by git.
 
 ### The Python analysis
 
