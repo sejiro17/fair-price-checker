@@ -53,12 +53,16 @@ export function report(tag: string, err: unknown) {
   else console.error(`[${tag}]`, err);
 }
 
-/** GET a JSON document: one try, then one retry with a longer timeout (or the given timeouts). Throws the last error. */
+/**
+ * GET a JSON document: one try, then one retry with a longer timeout (or the given timeouts). Throws the last error.
+ * onAttempt, if given, is called once per request sent (used to count Jupiter requests for a daily cap).
+ */
 export async function fetchJson(
-  url: string, headers: Record<string, string>, label: string, timeouts: number[] = TIMEOUTS_MS,
+  url: string, headers: Record<string, string>, label: string, timeouts: number[] = TIMEOUTS_MS, onAttempt?: () => void,
 ): Promise<unknown> {
   let last: unknown;
   for (const ms of timeouts) {
+    onAttempt?.();
     try {
       const res = await fetch(url, { headers, cache: "no-store", signal: AbortSignal.timeout(ms) });
       if (!res.ok) throw new HttpError(res.status, `${label} returned ${res.status}`);

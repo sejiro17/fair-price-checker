@@ -114,6 +114,8 @@ cd lightout
 
 **API keys.** Copy `.env.example` to `.env` (for the Python scripts) and to `web/.env.local` (for the website), then add your own `COINGECKO_API_KEY` (a CoinGecko plan with Pro API access) and, optionally, `JUPITER_API_KEY` (without it, Jupiter's keyless limit applies) and `COINGECKO_DEMO_API_KEY` (a free CoinGecko Demo key: the website switches to it if the Pro API rejects `COINGECKO_API_KEY`, and then keeps to a fixed call budget of at most 298 calls a day, with prices refreshing every 10 minutes). Never commit these files; they are ignored by git.
 
+**Jupiter budget.** The homepage's Sunday check reuses a token's Jupiter quotes for up to 10 minutes and otherwise refreshes them through the stock pages' quote function (one price call and four quotes, each retried once if it fails), up to 300 Jupiter calls a New York day, retries included; beyond that, or on any failure, it shows "Live cost unavailable right now".
+
 ### The Python analysis
 
 Python 3.12:

@@ -1,25 +1,45 @@
 "use client";
 
-import { Suspense, use, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // The homepage's Sunday check: the finding card's seller figure (weekend_drop) applied to $100 or $1,000, plus the
-// sell cost the token page last quoted on Jupiter for the chosen stock and amount. The figure is the 14-stock
-// average: one stock's own weekends are too few to stand alone (findings_summary.md), so it does not change with the
-// stock. The cost arrives as a promise (cached quotes only, never a new call) and is "—" until it does, or if none.
+// live sell cost on Jupiter for the chosen stock and amount. The figure is the 14-stock average: one stock's own
+// weekends are too few to stand alone (findings_summary.md), so it does not change with the stock.
+// The live cost (Jupiter's sell price impact) comes from /api/sunday-cost each time the stock or amount changes,
+// including the first view; the server reuses quotes up to 10 minutes old and caps its Jupiter calls (lib/jupiter.ts).
+// One request per stock and amount at a time, so fast repeated clicks send no duplicates.
 
 export type Seller = { estimate: number; ci_low: number; ci_high: number; n: number; threshold: number };
-export type SellCosts = Record<string, Record<number, number | null> | null>;
+type LiveCost = { pct: number } | { unavailable: true };
 
 const AMOUNTS = [100, 1_000];
+const UNAVAILABLE: LiveCost = { unavailable: true };
 const amountLabel = (usd: number) => `$${String(usd).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
 const dollars = (x: number) => `$${(Math.round(x * 10) / 10).toFixed(2)}`; // to the nearest 10 cents ("about")
-const cost = (x: number | null | undefined) => (x == null ? "—" : `${x < -0.005 ? "−" : ""}${Math.abs(x).toFixed(2)}%`);
+const cost = (x: number) => `${x < -0.005 ? "−" : ""}${Math.abs(x).toFixed(2)}%`;
 
 const focus = "focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-lilac";
 
-export function SundayCheck({ stocks, seller, costs }: { stocks: string[]; seller: Seller; costs: Promise<SellCosts> }) {
+export function SundayCheck({ stocks, seller }: { stocks: string[]; seller: Seller }) {
   const [symbol, setSymbol] = useState(stocks[0]);
   const [amount, setAmount] = useState(AMOUNTS[1]);
+  const [live, setLive] = useState<Record<string, LiveCost>>({});
+  const asking = useRef(new Set<string>());
+  const key = `${symbol}:${amount}`;
+
+  useEffect(() => {
+    if (asking.current.has(key)) return; // already asked and not answered yet
+    asking.current.add(key);
+    fetch(`/api/sunday-cost?symbol=${encodeURIComponent(symbol)}&usd=${amount}`, { cache: "no-store" })
+      .then((r) => (r.ok ? (r.json() as Promise<LiveCost>) : UNAVAILABLE))
+      .catch(() => UNAVAILABLE)
+      .then((value) => {
+        asking.current.delete(key);
+        setLive((m) => ({ ...m, [key]: "pct" in value && Number.isFinite(value.pct) ? value : UNAVAILABLE }));
+      });
+  }, [key, symbol, amount]);
+
+  const now = live[key];
   return (
     <section id="sunday-check" aria-labelledby="sunday-check-title"
       className="mt-5 scroll-mt-6 rounded-2xl border border-line bg-[#0c0c0c] p-6 sm:p-8 md:p-10">
@@ -45,19 +65,14 @@ export function SundayCheck({ stocks, seller, costs }: { stocks: string[]; selle
       <p className="tabular mt-1 font-mono text-[11px] text-muted">
         range {dollars(amount * seller.ci_low)} to {dollars(amount * seller.ci_high)}
       </p>
-      <p className="mt-4 font-mono text-[12px] text-muted">
-        Live cost on Jupiter:{" "}
-        <span className="tabular text-fg">
-          <Suspense fallback="—"><Cost costs={costs} symbol={symbol} amount={amount} /></Suspense>
-        </span>
+      <p aria-live="polite" className="mt-4 font-mono text-[12px] text-muted">
+        {now && "unavailable" in now ? "Live cost unavailable right now" : (
+          <>Live sell cost on Jupiter: <span className="tabular text-fg">{now ? cost(now.pct) : "—"}</span></>
+        )}
       </p>
       <p className="mt-4 font-mono text-[10.5px] leading-relaxed text-muted">
         Past average over {seller.n} stock-weekends with drops of {+(seller.threshold * 100).toFixed(2)}% or more, not a prediction.
       </p>
     </section>
   );
-}
-
-function Cost({ costs, symbol, amount }: { costs: Promise<SellCosts>; symbol: string; amount: number }) {
-  return cost(use(costs)[symbol]?.[amount]);
 }

@@ -1,6 +1,7 @@
 import "server-only";
 import { connection } from "next/server";
-import { fetchJson, peek, report, resilient, UpstreamError, type LiveResult } from "@/lib/livefetch";
+import { fetchJson, peek, readShared, report, resilient, UpstreamError, writeShared, type LiveResult } from "@/lib/livefetch";
+import { nyDate } from "@/lib/market";
 
 // "Cost to trade now · estimated by Jupiter": buy and sell quotes for $100 and $1,000 in USDC on Solana,
 // from Jupiter's free keyless API (same approach as scripts/quote_check.py). Server-side, reused 60 seconds.
@@ -17,7 +18,8 @@ const USDC_DECIMALS = 6;
 const TTL = 60_000;
 export const TRADE_SIZES = [100, 1_000] as const;
 
-export type Cost = { usd: number; buyPct: number | null; sellPct: number | null };
+/** sellImpactPct: Jupiter's own price-impact figure for the sell quote, in % (what scripts/quote_check.py reports as "impact"). */
+export type Cost = { usd: number; buyPct: number | null; sellPct: number | null; sellImpactPct: number | null };
 export type Costs = { price: number; costs: Cost[] };
 
 /** Where a token page keeps its last good quotes (lib/livefetch.ts). */
@@ -28,8 +30,9 @@ function jupiterHeaders(): Record<string, string> {
   return key ? { accept: "application/json", "x-api-key": key } : { accept: "application/json" };
 }
 
+let requests = 0; // requests sent to Jupiter by this server instance, retries included (read by the check's daily cap)
 const getJson = (path: string, params: Record<string, string>) =>
-  fetchJson(`${BASE}${path}?${new URLSearchParams(params)}`, jupiterHeaders(), `Jupiter ${path}`);
+  fetchJson(`${BASE}${path}?${new URLSearchParams(params)}`, jupiterHeaders(), `Jupiter ${path}`, undefined, () => { requests++; });
 
 type PriceInfo = { usdPrice: number; decimals: number };
 
@@ -46,11 +49,16 @@ function getPrices(mints: string[]): Promise<LiveResult<Record<string, PriceInfo
   });
 }
 
-async function quote(inputMint: string, outputMint: string, amount: bigint): Promise<bigint | null> {
+/** A quote's output amount, and Jupiter's priceImpactPct in % (x 100, as scripts/quote_check.py does). */
+type Quote = { out: bigint; impactPct: number | null };
+
+async function quote(inputMint: string, outputMint: string, amount: bigint): Promise<Quote | null> {
   try {
     const q = (await getJson("/swap/v1/quote", { inputMint, outputMint, amount: amount.toString(), slippageBps: "50" })) as
-      { outAmount?: string };
-    return q.outAmount ? BigInt(q.outAmount) : null;
+      { outAmount?: string; priceImpactPct?: string };
+    if (!q.outAmount) return null;
+    const impact = typeof q.priceImpactPct === "string" && q.priceImpactPct.trim() !== "" ? 100 * Number(q.priceImpactPct) : NaN;
+    return { out: BigInt(q.outAmount), impactPct: Number.isFinite(impact) ? impact : null };
   } catch (err) {
     report("jupiter quote", err);
     return null;
@@ -81,31 +89,65 @@ export async function getCosts(mint: string, allMints: string[]): Promise<LiveRe
       ];
     }));
     const costs = TRADE_SIZES.map((usd, i) => {
-      const bought = results[2 * i];
-      const received = results[2 * i + 1];
+      const bought = results[2 * i]?.out;
+      const received = results[2 * i + 1]?.out;
       const sellTokens = Math.round((usd / info.usdPrice) * Number(unit)) / Number(unit);
       const buyPct = bought ? (usd / (Number(bought) / Number(unit)) / info.usdPrice - 1) * 100 : null;
       const sellPct = received ? (1 - Number(received) / 10 ** USDC_DECIMALS / (sellTokens * info.usdPrice)) * 100 : null;
-      return { usd, buyPct, sellPct };
+      return { usd, buyPct, sellPct, sellImpactPct: results[2 * i + 1]?.impactPct ?? null };
     });
     if (costs.every((c) => c.buyPct === null && c.sellPct === null)) throw new UpstreamError("every Jupiter quote failed");
     return { price: info.usdPrice, costs };
   });
 }
 
-/**
- * Sell costs by stock symbol and trade size, for the homepage's Sunday check. Reads only the quotes the token pages
- * already fetched and kept (no call to Jupiter), and only those fetched within `maxAgeMs`; anything else is null.
- * Call after connection(): it depends on the time of the request.
- */
-export async function recentSellCosts(
-  assets: { symbol: string; mint: string }[], maxAgeMs: number,
-): Promise<Record<string, Record<number, number | null> | null>> {
-  const now = Date.now();
-  const snaps = await Promise.all(assets.map((a) => peek<Costs>(costsKey(a.mint))));
-  return Object.fromEntries(assets.map((a, i) => {
-    const snap = snaps[i];
-    const fresh = snap && now - snap.fetchedAt <= maxAgeMs;
-    return [a.symbol, fresh ? Object.fromEntries(snap.value.costs.map((c) => [c.usd, c.sellPct])) : null];
-  }));
+// The homepage's Sunday check asks for one token's live sell cost when a visitor picks a stock or an amount.
+// It reuses the token's quotes if they are at most 10 minutes old (fetched by a token page or by the check).
+// Otherwise it refreshes them through getCosts, the token pages' own cached function: one price call and four quotes
+// (buy and sell, $100 and $1,000), so both amounts come from one refresh. One refresh per token at a time on each
+// server instance, and at most 300 Jupiter calls a New York day for the check, shared by every instance (Runtime
+// Cache). Each refresh first reserves the most it could send (5 calls, each with its one retry: 10), then gives back
+// what it did not send, so a refresh answered from getCosts' own memory costs nothing. Over the cap, or on any
+// failure, the check shows that the cost is unavailable.
+const CHECK_FRESH_MS = 10 * 60_000;
+const CHECK_CALLS_PER_DAY = 300;
+const MOST_PER_REFRESH = 2 * (1 + 2 * TRADE_SIZES.length); // one price call and four quotes, each possibly retried: 10
+const DAY_SECONDS = 26 * 3600;
+
+export type SellImpact = { pct: number } | { unavailable: true };
+
+const refreshing = new Map<string, Promise<LiveResult<Costs> | null | "capped">>();
+
+/** Jupiter's sell price impact for `usd` of the token, in %: from quotes at most 10 minutes old, else a refresh. */
+export async function sellImpact(mint: string, usd: number, allMints: string[]): Promise<SellImpact> {
+  await connection(); // request-time data
+  const impactOf = (c: Costs) => c.costs.find((x) => x.usd === usd)?.sellImpactPct; // undefined: older snapshot
+  const kept = await peek<Costs>(costsKey(mint));
+  if (kept && Date.now() - kept.fetchedAt <= CHECK_FRESH_MS) {
+    const pct = impactOf(kept.value);
+    if (typeof pct === "number") return { pct };
+    if (pct === null) return { unavailable: true }; // quoted minutes ago and that quote failed: no retry yet
+  }
+  let pending = refreshing.get(mint);
+  if (!pending) {
+    pending = (async () => {
+      const day = `jup-check-calls:${nyDate(Date.now())}`;
+      const used = (await readShared<number>(day)) ?? 0;
+      if (used + MOST_PER_REFRESH > CHECK_CALLS_PER_DAY) return "capped" as const;
+      await writeShared(day, used + MOST_PER_REFRESH, DAY_SECONDS); // reserve the most this refresh can send
+      const before = requests;
+      try {
+        return await getCosts(mint, allMints);
+      } finally {
+        // Keep what was actually sent (on this instance meanwhile, so token-page requests can count too: errs high).
+        const sent = requests - before;
+        const now = (await readShared<number>(day)) ?? 0;
+        await writeShared(day, Math.max(0, now - MOST_PER_REFRESH + sent), DAY_SECONDS);
+      }
+    })().finally(() => refreshing.delete(mint));
+    refreshing.set(mint, pending);
+  }
+  const result = await pending;
+  const pct = result && result !== "capped" && !result.delayed ? impactOf(result.value) : undefined;
+  return typeof pct === "number" ? { pct } : { unavailable: true };
 }

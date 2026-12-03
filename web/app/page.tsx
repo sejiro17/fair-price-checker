@@ -1,11 +1,9 @@
-import { connection } from "next/server";
 import { Suspense } from "react";
 import { pageMeta } from "@/lib/meta";
 import { FindingCard } from "@/components/FindingCard";
 import { AssetListLive, HeroLive, HeroSkeleton, ListSkeleton, TickerLive, TickerSkeleton } from "@/components/Live";
-import { SundayCheck, type SellCosts } from "@/components/SundayCheck";
+import { SundayCheck } from "@/components/SundayCheck";
 import { ASSETS, SELLER } from "@/lib/content";
-import { recentSellCosts } from "@/lib/jupiter";
 
 export const metadata = pageMeta({
   title: "Lightout · Tokenized stocks when Wall Street is closed",
@@ -24,14 +22,6 @@ function Intro() {
 }
 
 const STOCKS = ASSETS.filter((a) => a.type === "stock");
-/** A quote counts as live for 10 minutes: the slowest refresh the site already shows as current (Demo-mode prices). */
-const QUOTE_MAX_AGE = 10 * 60_000;
-
-/** The token pages' cached sell quotes, read at request time; never a new Jupiter call. Never rejects. */
-async function sellCosts(): Promise<SellCosts> {
-  await connection();
-  return recentSellCosts(STOCKS, QUOTE_MAX_AGE).catch(() => ({}));
-}
 
 export default function Home() {
   return (
@@ -44,7 +34,7 @@ export default function Home() {
         <HeroLive />
       </Suspense>
       <FindingCard />
-      <SundayCheck stocks={STOCKS.map((a) => a.symbol)} seller={SELLER} costs={sellCosts()} />
+      <SundayCheck stocks={STOCKS.map((a) => a.symbol)} seller={SELLER} />
       <Suspense fallback={<ListSkeleton />}>
         <AssetListLive />
       </Suspense>
