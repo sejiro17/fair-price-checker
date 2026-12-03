@@ -5,20 +5,24 @@ import { getCache } from "@vercel/functions";
 //
 // 1. Every request to a source is tried once, then retried once with a slightly longer timeout.
 // 2. A successful result is kept as the "last good" snapshot in Vercel's Runtime Cache (shared by every function
-//    instance in a region, kept for a day). Outside Vercel, getCache() falls back to an in-memory cache.
+//    instance in a region, kept for a day) and in this instance's memory. If the Runtime Cache is not provided
+//    (getCache() then uses memory, with one console.warn) or a read fails (the package returns null), the copy in
+//    memory is used, so the fallback never depends on the Runtime Cache working.
 // 3. If both tries fail, the last good snapshot is served and marked delayed. Only if there is none does the
 //    caller get null, and the page shows its calm "unavailable right now" state.
 // Expected network trouble (timeouts, connection errors, 429 and 5xx answers) is logged with console.warn so it
 // does not raise the dev overlay; anything else is a real bug and stays console.error.
 
-const TIMEOUTS_MS = [4_000, 6_000]; // first try, then one retry with a slightly longer timeout
+const TIMEOUTS_MS = [3_000, 4_000]; // first try, then one retry: a hanging source falls back within about 7 s
 const KEEP_SECONDS = 24 * 3600; // how long a last good snapshot stays available
 const FAIL_MEMO_MS = 15_000; // after a failure, wait this long before asking the source again
 
 export class HttpError extends Error {
-  constructor(readonly status: number, message: string) {
+  readonly status: number;
+  constructor(status: number, message: string) {
     super(message);
     this.name = "HttpError";
+    this.status = status;
   }
 }
 
@@ -64,21 +68,29 @@ type Snapshot<T> = { value: T; fetchedAt: number };
 
 let store: ReturnType<typeof getCache> | null = null;
 const runtimeCache = () => (store ??= getCache({ namespace: "lightout-live" }));
+const local = new Map<string, Snapshot<unknown>>(); // this instance's own copy of every last good snapshot
 
+/** The newer of the Runtime Cache copy and this instance's copy; either may be missing. Never throws. */
 async function readSnapshot<T>(key: string): Promise<Snapshot<T> | null> {
+  let remote: Snapshot<T> | null = null;
   try {
-    return ((await runtimeCache().get(key)) as Snapshot<T> | null) ?? null;
+    remote = ((await runtimeCache().get(key)) as Snapshot<T> | null) ?? null;
   } catch (err) {
-    console.warn(`[last good ${key}] could not read: ${(err as Error).message}`);
-    return null;
+    console.warn(`[last good] could not read the Runtime Cache: ${(err as Error).message}`);
   }
+  const mine = local.get(key) as Snapshot<T> | undefined;
+  if (mine && Date.now() - mine.fetchedAt > KEEP_SECONDS * 1000) local.delete(key);
+  const kept = local.get(key) as Snapshot<T> | undefined;
+  if (!remote) return kept ?? null;
+  return kept && kept.fetchedAt > remote.fetchedAt ? kept : remote;
 }
 
 async function writeSnapshot<T>(key: string, snap: Snapshot<T>) {
+  local.set(key, snap);
   try {
     await runtimeCache().set(key, snap, { ttl: KEEP_SECONDS, name: key });
   } catch (err) {
-    console.warn(`[last good ${key}] could not save: ${(err as Error).message}`);
+    console.warn(`[last good] could not save to the Runtime Cache: ${(err as Error).message}`);
   }
 }
 

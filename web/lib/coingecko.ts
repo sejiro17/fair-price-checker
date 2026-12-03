@@ -6,8 +6,7 @@ import { fetchJson, permanent, resilient, report, type LiveResult } from "@/lib/
 // COINGECKO_API_KEY environment variable and is never sent to the browser or written to logs.
 // Retries, the last good snapshot and logging live in lib/livefetch.ts.
 
-// COINGECKO_BASE_URL is for local testing only (pointing at a mock to simulate timeouts); unset in production.
-const BASE = process.env.COINGECKO_BASE_URL || "https://pro-api.coingecko.com/api/v3";
+const BASE = "https://pro-api.coingecko.com/api/v3";
 const PRICE_TTL = 60_000; // current prices: reused for 60 seconds
 const POOL_TTL = 5 * 60_000; // Solana pools: reused for 5 minutes
 const CLOSE_RETRY = 5 * 60_000; // a close that could not be fetched is retried after 5 minutes

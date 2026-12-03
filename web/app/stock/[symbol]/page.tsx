@@ -122,7 +122,7 @@ async function CostsLive({ asset }: { asset: Asset }) {
         </table>
       </div>
       <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
-        Live Solana price &middot; Jupiter <span className="tabular ml-1 normal-case tracking-normal text-fg">{money(data.price)}</span>
+        {result.delayed ? "Solana price" : "Live Solana price"} &middot; Jupiter <span className="tabular ml-1 normal-case tracking-normal text-fg">{money(data.price)}</span>
       </p>
       {result.delayed ? <DelayNote label="Quotes delayed" at={result.fetchedAt} className="mt-1" /> : null}
       <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-muted">

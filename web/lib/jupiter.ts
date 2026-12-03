@@ -11,8 +11,7 @@ import { fetchJson, report, resilient, UpstreamError, type LiveResult } from "@/
 // header, never logged). Without it the keyless limit applies: 30 requests per minute in total, so prices are
 // fetched in one batch for all tokens.
 
-// JUPITER_BASE_URL is for local testing only (pointing at a mock to simulate timeouts); unset in production.
-const BASE = process.env.JUPITER_BASE_URL || "https://api.jup.ag";
+const BASE = "https://api.jup.ag";
 const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const USDC_DECIMALS = 6;
 const TTL = 60_000;
