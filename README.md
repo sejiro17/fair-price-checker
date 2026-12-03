@@ -2,7 +2,7 @@
 
 Lightout shows what happens to tokenized stock prices on Solana when Wall Street is closed.
 
-**Live site:** https://lightout-snowy.vercel.app
+**Live site:** https://lightoutapp.vercel.app
 
 ## Screenshots
 
@@ -22,7 +22,7 @@ The average shortfall for a seller at Sunday 20:00 UTC, as % of the Friday close
 - **Weeknights:** On weeknights, moves held; on weekends, they faded: 1.03 (0.85 to 1.18) on weeknights, 1,528 stock-nights from 264 nights.
 - **Rallies:** Weekend rallies pointed the same way, with buyers paying more, but the evidence was not clear enough to claim: 1.00% (−0.05% to 1.92%), 177 stock-weekends from 59 weekends.
 
-These are historical averages, not advice. Charts: [/finding](https://lightout-snowy.vercel.app/finding). How the numbers are made: [/method](https://lightout-snowy.vercel.app/method).
+These are historical averages, not advice. Charts: [/finding](https://lightoutapp.vercel.app/finding). How the numbers are made: [/method](https://lightoutapp.vercel.app/method).
 
 ## What the site does
 
@@ -31,7 +31,7 @@ These are historical averages, not advice. Charts: [/finding](https://lightout-s
 - **Research context.** Each market status comes with a line backed by the research. At weekends, stock cards show the weekend result for moves of 1% or more, with its range and sample size. There is no such line for the ETFs.
 - **Live cost to trade.** On each stock page, Jupiter quotes for buying and selling $100 and $1,000 of the token, as a cost against Jupiter's current price.
 - **Solana pools.** The token's top Solana pools against USDC, USDT or SOL, by liquidity.
-- **Research pages.** [/finding](https://lightout-snowy.vercel.app/finding) shows the results as charts, [/method](https://lightout-snowy.vercel.app/method) explains the data, rules and checks, and each stock page lists its own past weekends.
+- **Research pages.** [/finding](https://lightoutapp.vercel.app/finding) shows the results as charts, [/method](https://lightoutapp.vercel.app/method) explains the data, rules and checks, and each stock page lists its own past weekends.
 
 If a live source is slow or down, the site shows the last good data with a "delayed" note, or a calm "unavailable right now" message if there is none.
 
@@ -84,7 +84,7 @@ The site credits its sources where the data appears: "Data provided by CoinGecko
 - **Validation.** We compared the token price at the official close hour with Nasdaq's official close for TSLA, NVDA, AAPL, MSTR and SPY over 1,746 asset-days. The median gap was 0.13% and the 95th percentile was 0.54%, both inside the pass rule set before the check (under 0.25% and under 1.0%). The official prices were used only for this check and are not in this repository.
 - **Data checks and sensitivity.** Unusually large moves were checked against independent sources ([data_check_nov2026.md](data_check_nov2026.md)), and the results were re-run without doubtful cases and under a stale-price rule written before it was run ([results/sensitivity_stale.md](results/sensitivity_stale.md)). The published results were kept as pre-registered. The NVDAx weekend of 21 Nov 2026 is an extreme but real move and stays in the data.
 
-Full results: [findings_summary.md](findings_summary.md). In plain words, on the site: [/method](https://lightout-snowy.vercel.app/method).
+Full results: [findings_summary.md](findings_summary.md). In plain words, on the site: [/method](https://lightoutapp.vercel.app/method).
 
 ## Built during the hackathon
 
@@ -153,4 +153,4 @@ Open http://localhost:3000. After rerunning `scripts/export_site_data.py`, resta
 - The results cover one period, July 2025 to November 2026, in which markets mostly rose. They rest on small samples and were measured from Sunday 20:00 UTC only.
 - Fees, spreads and the price impact of the trade itself are not included. This is not investment advice.
 
-More on the limits: [/method](https://lightout-snowy.vercel.app/method).
+More on the limits: [/method](https://lightoutapp.vercel.app/method).
