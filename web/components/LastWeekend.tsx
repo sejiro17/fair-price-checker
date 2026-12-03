@@ -115,7 +115,7 @@ async function LastWeekendBody() {
       </table>
 
       <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-fg">
-        One weekend is not evidence. The finding is the average across {research.periods} weekends.
+        One weekend is not evidence. The finding is the typical result across {research.periods} weekends.
       </p>
       <p className="mt-3 text-[13px] leading-relaxed text-muted">
         Both moves are measured from the Friday close, with the same rules as the research. Share still there is the Monday
