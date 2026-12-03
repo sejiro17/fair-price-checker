@@ -1,5 +1,7 @@
 # Data quality: hourly price history
 
+*Price source: all prices in this file are from the CoinGecko API (hourly token prices, and Solana pool candles from its on-chain GeckoTerminal endpoints).*
+
 Built 01 Dec 2026 20:32 UTC (21:32 Lagos) from the raw responses in `data/raw/history/`. Data runs up to the cutoff hour, 01 Dec 2026 19:00 UTC (rows at or after it are left out because that hour was not finished).
 
 - Tokens: 17 (15 stocks, 2 ETFs). Stocks are the top 15 xStocks with a Solana address by 24h volume at 2026-12-01 19:08 UTC, excluding ANT, SKHY, SPCX.

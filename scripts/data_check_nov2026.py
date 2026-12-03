@@ -15,6 +15,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from panels import load_night_panel, load_weekend_panel  # noqa: E402
 from weekend_analysis_v2_1 import FADE_MIN, OVERPAY_MIN, bootstrap  # noqa: E402
 from weeknight_analysis import boot_diff, boot_one, samples  # noqa: E402
 
@@ -75,8 +76,8 @@ def fmt(r, kind):
 
 
 def main():
-    weekends = pd.read_csv(ROOT / "results" / "weekend_panel.csv")
-    nights = pd.read_csv(ROOT / "results" / "weeknights" / "night_panel.csv")
+    weekends = load_weekend_panel()
+    nights = load_night_panel()
     weekends, nights = weekends[weekends["included"]], nights[nights["included"]]
 
     results = {}

@@ -1,5 +1,7 @@
 # Feasibility: "cheapest place to buy right now"
 
+*Price source: the effective prices are Jupiter quotes, for both the xStocks and the Backpack Securities versions of each token; token, pool and liquidity data are from the CoinGecko API.*
+
 Checked on 2 Dec 2026, from 10:20 to 10:22 UTC (05:20 New York, before the US market opened), with `scripts/feasibility_cheapest.py`. Nothing was built. Raw responses are in `data/raw/feasibility/` (not committed). Calls used: 33 of 60 CoinGecko and 30 of 30 Jupiter.
 
 ## Verdict: FAIL

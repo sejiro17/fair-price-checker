@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from panels import load_weekend_panel  # noqa: E402
 from weekend_analysis_v2_1 import FADE_MIN, slope  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,7 +23,7 @@ NOTE = "computed on 2 Dec 2026 from the pre-registered v2.1 model, used only to 
 
 
 def main():
-    panel = pd.read_csv(ROOT / "results" / "weekend_panel.csv")
+    panel = load_weekend_panel()
     used = panel[panel["included"] & (panel["asset_type"] == "stock")]
     sample = used[used["m"].abs() >= FADE_MIN]
 

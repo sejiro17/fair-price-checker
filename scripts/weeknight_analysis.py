@@ -1,7 +1,8 @@
 """Weeknight extension, as written in analysis_plan.md ("Weeknight extension"). Makes no API calls.
 
 Run from the project folder:  .venv/bin/python scripts/weeknight_analysis.py
-Reads data/clean/token_hourly.csv. Writes results/weeknights/night_panel.csv, primary.csv and comparison.csv.
+Reads data/clean/token_hourly.csv. Writes the night panel (full, with prices, to data/panels/; a public copy with
+percentages only to results/weeknights/night_panel.csv), primary.csv and comparison.csv.
 Reuses the frozen calendar, panel code and measures, so the rules are the same code as v1 and v2.1.
 """
 
@@ -13,6 +14,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from panels import NIGHT_FULL, NIGHT_PUBLIC, load_weekend_panel, write_panel  # noqa: E402
 from weekend_analysis import (EARLY_CLOSES, EXCLUDED_TICKERS, MIN_ROWS, MIN_WEEKENDS, RESAMPLES,  # noqa: E402
                               SEED, TEST_FROM, build_panel, trading, utc)
 from weekend_analysis_v2_1 import FADE_MIN, MEASURES, OVERPAY_MIN, VOLATILE  # noqa: E402
@@ -126,7 +128,7 @@ def main():
 
     # Weekend side: rebuild with the frozen v1 code and check it against the committed panel.
     weekend = build_panel(tokens)
-    committed = pd.read_csv(ROOT / "results" / "weekend_panel.csv")
+    committed = load_weekend_panel()
     a, b = weekend[weekend["included"]], committed[committed["included"]]
     assert len(a) == len(b) == 1081, (len(a), len(b))
     assert np.allclose(a[["m", "g"]].to_numpy(), b[["m", "g"]].to_numpy(), rtol=0, atol=1e-12)
@@ -135,7 +137,7 @@ def main():
 
     panel = build_nights(tokens)
     OUT.mkdir(parents=True, exist_ok=True)
-    panel.to_csv(OUT / "night_panel.csv", index=False)
+    write_panel(panel, NIGHT_FULL, NIGHT_PUBLIC)
     nights = panel[panel["included"]]
     print(f"Asset-nights: {len(panel)} | included: {len(nights)} | distinct nights: {nights['night'].nunique()} "
           f"| weeks: {nights['week'].nunique()}")

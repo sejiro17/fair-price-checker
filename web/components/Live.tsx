@@ -77,6 +77,13 @@ export async function TickerLive() {
           </Link>
         </li>
       ))}
+      {/* the data credit, once per loop */}
+      <li>
+        <a href={ATTRIBUTION.coingecko} target="_blank" rel="noopener noreferrer" tabIndex={copy ? -1 : undefined}
+          className="ticker-item text-muted transition-colors hover:text-fg">
+          Source: CoinGecko
+        </a>
+      </li>
     </ul>
   );
   return (

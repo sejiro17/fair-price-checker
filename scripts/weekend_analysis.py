@@ -1,16 +1,21 @@
 """Weekend analysis v1, as written in analysis_plan.md. Makes no API calls.
 
 Run from the project folder:  .venv/bin/python scripts/weekend_analysis.py
-Reads data/clean/token_hourly.csv and writes results/weekend_panel.csv,
+Reads data/clean/token_hourly.csv and writes the weekend panel (full, with prices, to data/panels/; a public copy
+with percentages only to results/weekend_panel.csv),
 results/metrics.csv and results/hit_rate_by_bucket.csv.
 """
 
 from datetime import date, datetime, time, timedelta
+import sys
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from panels import WEEKEND_FULL, WEEKEND_PUBLIC, write_panel  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
@@ -130,7 +135,7 @@ def main():
     tokens = pd.read_csv(ROOT / "data" / "clean" / "token_hourly.csv", parse_dates=["timestamp_utc"])
     panel = build_panel(tokens)
     RESULTS.mkdir(exist_ok=True)
-    panel.to_csv(RESULTS / "weekend_panel.csv", index=False)
+    write_panel(panel, WEEKEND_FULL, WEEKEND_PUBLIC)
     used = panel[panel["included"]]
 
     groups = {

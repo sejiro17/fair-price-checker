@@ -1,5 +1,7 @@
 # Day 1 findings: CoinGecko data access check
 
+*Price source: all prices in this file are from the CoinGecko API (token, derivatives and on-chain Solana pool endpoints), from a single snapshot.*
+
 **Project:** live fair price checker for tokenized US stocks on Solana.
 
 **Source:** only the saved responses in `data/raw/` (kept on the local machine, not in git). 13 API calls, one run, started Tuesday 1 Dec 2026, 19:23 Lagos (18:23 UTC, 13:23 New York). All prices are in USD and are a single snapshot.

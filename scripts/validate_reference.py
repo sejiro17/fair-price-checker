@@ -3,7 +3,7 @@
 Run from the project folder:  .venv/bin/python scripts/validate_reference.py
 
 Reads the official daily CSVs in data/validation/ (private, never committed, never shown in the app),
-data/clean/token_hourly.csv and results/weekend_panel.csv. Prints results only; writes no files.
+data/clean/token_hourly.csv and the full weekend panel (data/panels/, with token prices). Prints results only; writes no files.
 Raw official prices are never printed, only errors in % and dates.
 
 Checks:
@@ -23,6 +23,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from panels import load_weekend_panel  # noqa: E402
 from weekend_analysis import EARLY_CLOSES, NEW_YORK, trading, utc  # noqa: E402
 from weekend_analysis_v2_1 import OVERPAY_MIN, bootstrap  # noqa: E402
 
@@ -171,7 +172,7 @@ def shortfall_check(official, panel):
 
 def main():
     tokens = pd.read_csv(ROOT / "data" / "clean" / "token_hourly.csv", parse_dates=["timestamp_utc"])
-    panel = pd.read_csv(ROOT / "results" / "weekend_panel.csv")
+    panel = load_weekend_panel(prices=True)
     start = tokens["timestamp_utc"].min().date()
     end = date(2026, 11, 30)  # last full trading day inside the token data (ends 1 Dec 2026 18:00 UTC)
 

@@ -12,9 +12,13 @@ Every sentence exported is checked to appear word for word in findings_summary.m
 
 import json
 import re
+import sys
 from pathlib import Path
 
 import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from panels import load_night_panel, load_weekend_panel  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "web" / "data"
@@ -53,7 +57,7 @@ def moves(panel, date_col):
     used = panel[panel["included"] & (panel["stock_ticker"] != "PFE")].sort_values(date_col)
     rows = {}
     for r in used.itertuples():
-        rows.setdefault(r.token_symbol, []).append([getattr(r, date_col), round(100 * r.m, 3), round(100 * r.g, 3)])
+        rows.setdefault(r.token_symbol, []).append([getattr(r, date_col), round(r.m_pct, 3), round(r.g_pct, 3)])
     return json.dumps({"period": "Jul 2025 to Nov 2026", "unit": "%", "rows": rows}, separators=(",", ":"))
 
 
@@ -105,7 +109,7 @@ def main():
     validation = (ROOT / "validation.md").read_text()
     assert "**0.126%**" in validation and "**0.543%**" in validation, "validation.md figures changed"
 
-    panel = pd.read_csv(ROOT / "results" / "weekend_panel.csv")
+    panel = load_weekend_panel()
     assets = (panel[panel["stock_ticker"] != "PFE"].drop_duplicates("coin_id")
               [["coin_id", "token_symbol", "stock_ticker", "asset_type"]])
     mints = {c["coin_id"]: c["solana_address"]
@@ -136,7 +140,7 @@ def main():
     }
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "weekends.json").write_text(moves(panel, "saturday") + "\n")
-    nights = pd.read_csv(ROOT / "results" / "weeknights" / "night_panel.csv")
+    nights = load_night_panel()
     (OUT / "nights.json").write_text(moves(nights, "night") + "\n")
     (OUT / "assets.json").write_text(json.dumps(assets, indent=2) + "\n")
     (OUT / "findings.json").write_text(json.dumps(findings, indent=2) + "\n")

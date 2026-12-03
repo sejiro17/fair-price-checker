@@ -22,6 +22,7 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from panels import load_night_panel, load_weekend_panel  # noqa: E402
 from data_check_nov2026 import figures, fmt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -54,8 +55,8 @@ def main():
     tokens["ts"] = pd.to_datetime(tokens["timestamp_utc"], utc=True)
     stale, runs = stale_hours(tokens)
 
-    weekends = pd.read_csv(ROOT / "results" / "weekend_panel.csv")
-    nights = pd.read_csv(ROOT / "results" / "weeknights" / "night_panel.csv")
+    weekends = load_weekend_panel()
+    nights = load_night_panel()
     weekends, nights = weekends[weekends["included"]].copy(), nights[nights["included"]].copy()
     weekends["stale"], nights["stale"] = flag(weekends, stale), flag(nights, stale)
 

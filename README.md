@@ -50,7 +50,8 @@ All calls use the CoinGecko **Pro API** (`pro-api.coingecko.com/api/v3`, key in 
 | `/coins/{id}` | First look at one token's detail, Solana address and price (day-1 check). |
 | `/coins/{id}/market_chart` | First look at how much history exists (day-1 check). |
 | `/coins/{id}/market_chart/range` | The hourly token prices behind every research result (`pull_history.py`). |
-| `/rwas/list`, `/rwas/markets`, `/rwas/{id}` | The RWA endpoints, checked on day 1. `/rwas/list` labels each asset as a stock or an ETF. |
+| `/rwas/list`, `/rwas/markets`, `/rwas/{id}` | The RWA endpoints, checked on day 1. `/rwas/list` labels each asset as a stock or an ETF; `/rwas/{id}` also lists every tokenized version of a stock for the feasibility check. |
+| `/rwas/{id}/tickers` | The markets for every tokenized version of a stock (feasibility check). |
 | `/derivatives`, `/derivatives/underlyings` | The Tesla derivatives index around the close, checked as a benchmark (day-1 check, `snapshot_close.py`). |
 | `/onchain/networks/solana/tokens/{address}/pools` | The biggest Solana pool for each token (selection, feasibility check, close snapshot). |
 | `/onchain/networks/solana/pools/{pool}/ohlcv/hour` | Hourly pool candles behind the weekend pool-volume check (`pull_history.py`, `volume_check.py`). |
@@ -83,6 +84,7 @@ The site credits its sources where the data appears: "Data provided by CoinGecko
 - **Uncertainty.** The 95% intervals come from a bootstrap that resamples whole weekends (whole calendar weeks for the weeknight comparison), so tokens moving together on the same weekend are not counted as independent evidence.
 - **Validation.** We compared the token price at the official close hour with Nasdaq's official close for TSLA, NVDA, AAPL, MSTR and SPY over 1,746 asset-days. The median gap was 0.13% and the 95th percentile was 0.54%, both inside the pass rule set before the check (under 0.25% and under 1.0%). The official prices were used only for this check and are not in this repository.
 - **Data checks and sensitivity.** Unusually large moves were checked against independent sources ([data_check_nov2026.md](data_check_nov2026.md)), and the results were re-run without doubtful cases and under a stale-price rule written before it was run ([results/sensitivity_stale.md](results/sensitivity_stale.md)). The published results were kept as pre-registered. The NVDAx weekend of 21 Nov 2026 is an extreme but real move and stays in the data.
+- **Data in this repository.** Committed result files contain percentages derived from CoinGecko API prices, not raw prices.
 
 Full results: [findings_summary.md](findings_summary.md). In plain words, on the site: [/method](https://lightoutapp.vercel.app/method).
 
@@ -120,11 +122,13 @@ python3.12 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
-The frozen results are committed in `results/`, so the website's data can be rebuilt without any API calls:
+The frozen results are committed in `results/`, so some checks run from them without any API calls or raw data, for example:
 
 ```bash
-.venv/bin/python scripts/export_site_data.py
+.venv/bin/python scripts/data_check_nov2026.py
 ```
+
+The website's data is committed too (`web/data/`), so the site runs without the analysis. Rebuilding that data with `scripts/export_site_data.py` also needs the token list saved by `scripts/select_stocks.py`, so it is part of the full rerun.
 
 To rerun everything from the start (the raw data is not in the repository), run these in order:
 
@@ -132,7 +136,7 @@ To rerun everything from the start (the raw data is not in the repository), run 
 2. `scripts/select_stocks.py`: chooses the tokens.
 3. `scripts/pull_history.py`: downloads the hourly history.
 4. `scripts/build_clean.py`: cleans it.
-5. `scripts/weekend_analysis.py`, `scripts/weekend_analysis_v2.py`, `scripts/weekend_analysis_v2_1.py`: the weekend analysis.
+5. `scripts/weekend_analysis.py`, `scripts/weekend_analysis_v2.py`, `scripts/weekend_analysis_v2_1.py`: the weekend analysis. The full panels, with prices, are written to `data/panels/` (not committed); `results/` gets copies with percentages only.
 6. `scripts/weeknight_analysis.py`: the weeknight analysis.
 7. `scripts/freeze_checks.py`, `scripts/fitted_line.py`, `scripts/sensitivity_stale.py`, `scripts/data_check_nov2026.py`: checks and sensitivity.
 8. `scripts/export_site_data.py`: the website's data.

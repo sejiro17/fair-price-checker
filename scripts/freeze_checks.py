@@ -8,10 +8,14 @@ Writes results/freeze/drop_side_split.csv and results/freeze/drop_side_per_stock
 """
 
 from datetime import date
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from panels import load_weekend_panel  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "results" / "freeze"
@@ -34,7 +38,7 @@ def draw(d, groups, rng):
 
 
 def main():
-    panel = pd.read_csv(ROOT / "results" / "weekend_panel.csv")
+    panel = load_weekend_panel()
     drops = panel[panel["included"] & (panel["asset_type"] == "stock") & (panel["m"] <= DROP)]
     disc, test = drops[drops["set"] == "discovery"], drops[drops["set"] == "test"]
     assert (drops["saturday"] >= str(date(2026, 8, 1))).equals(drops["set"] == "test")

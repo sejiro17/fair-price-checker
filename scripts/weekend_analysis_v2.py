@@ -6,10 +6,14 @@ Adds: discovery-vs-test differences with intervals, an "always guess up" baselin
 a split by weekend direction, and a full table per move-size bucket.
 """
 
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from panels import load_weekend_panel  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "results" / "v2"
@@ -88,7 +92,7 @@ def difference(disc, test, labels):
 
 
 def main():
-    panel = pd.read_csv(ROOT / "results" / "weekend_panel.csv")
+    panel = load_weekend_panel()
     used = panel[panel["included"]]
     directions = {"all": used, "up weekends": used[used["m"] > 0], "down weekends": used[used["m"] < 0]}
     OUT.mkdir(parents=True, exist_ok=True)

@@ -6,10 +6,14 @@ Uses the same asset-weekends as v1 and v2 (results/weekend_panel.csv) and writes
 results/v2_1/primary.csv and results/v2_1/secondary_buckets.csv (v2 bucket results without slope b).
 """
 
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from panels import load_weekend_panel  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "results" / "v2_1"
@@ -50,7 +54,7 @@ def bootstrap(df, measure):
 
 
 def main():
-    panel = pd.read_csv(ROOT / "results" / "weekend_panel.csv")
+    panel = load_weekend_panel()
     used = panel[panel["included"]]
     stocks = used[used["asset_type"] == "stock"]
     groups = {
