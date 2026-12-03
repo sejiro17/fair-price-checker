@@ -5,9 +5,18 @@ import { AssetListLive, HeroLive, HeroSkeleton, ListSkeleton, TickerLive, Ticker
 
 export const metadata = pageMeta({
   title: "Lightout · Tokenized stocks when Wall Street is closed",
-  description: "Tokenized stock prices on Solana, and what happened in past weekends while Wall Street was closed.",
+  description: "Some US stocks now trade on Solana even when Wall Street is shut, and Lightout checks if selling on Sunday costs you.",
   path: "/",
 });
+
+/** Plain-language intro for first-time visitors: static copy, part of the page shell (no live data). */
+function Intro() {
+  return (
+    <p className="max-w-2xl pb-1 text-[15px] leading-snug text-fg md:pb-0 md:text-[17px] md:leading-relaxed">
+      Some US stocks now trade on Solana even when Wall Street is shut. Lightout checks if selling on Sunday costs you.
+    </p>
+  );
+}
 
 export default function Home() {
   return (
@@ -15,6 +24,7 @@ export default function Home() {
       <Suspense fallback={<TickerSkeleton />}>
         <TickerLive />
       </Suspense>
+      <Intro />
       <Suspense fallback={<HeroSkeleton />}>
         <HeroLive />
       </Suspense>

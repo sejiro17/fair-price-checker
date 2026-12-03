@@ -8,12 +8,12 @@ import { DROP_NUMBER, FINDINGS, LINES, resultDetail } from "@/lib/content";
  */
 export function FindingCard() {
   return (
-    <section aria-labelledby="finding-title" className="mt-14 md:mt-20">
+    <section aria-labelledby="finding-title" className="mt-11 md:mt-20">
       <h2 id="finding-title" className="font-serif text-3xl">The weekend finding</h2>
       <div className="mt-5 grid gap-6 rounded-2xl border border-line bg-[#0c0c0c] p-6 sm:p-8 md:grid-cols-[auto_minmax(0,1fr)] md:gap-12 md:p-10">
         <div className="md:border-r md:border-line md:pr-12">
           <p className="tabular font-mono text-6xl leading-none tracking-tight text-fg sm:text-7xl">{DROP_NUMBER}</p>
-          <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">Average seller shortfall</p>
+          <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">What Sunday sellers gave up</p>
         </div>
         <div className="flex flex-col justify-center">
           <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">Weekend drops of 1% or more &middot; 14 stocks</p>
@@ -27,6 +27,9 @@ export function FindingCard() {
               Last weekend: how it played out <span aria-hidden="true">&rarr;</span>
             </Link>
           </div>
+          <p className="mt-5 text-[13px] leading-relaxed text-muted">
+            A tokenized stock is a token on Solana that follows a real share&rsquo;s price. NVDAx follows Nvidia.
+          </p>
         </div>
       </div>
     </section>
