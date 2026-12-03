@@ -173,6 +173,11 @@ export async function resilient<T>(
   return pending;
 }
 
+/** The last good snapshot under `key`, read without calling any source. Null if there is none. Never throws. */
+export async function peek<T>(key: string): Promise<{ value: T; fetchedAt: number } | null> {
+  return readSnapshot<T>(key);
+}
+
 /** A value that never changes once known (an official close): reuse the stored copy, else fetch it once. */
 export async function permanent<T>(key: string, load: () => Promise<T | null>): Promise<T | null> {
   const snap = await readSnapshot<T>(key);

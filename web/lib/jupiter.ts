@@ -1,6 +1,6 @@
 import "server-only";
 import { connection } from "next/server";
-import { fetchJson, report, resilient, UpstreamError, type LiveResult } from "@/lib/livefetch";
+import { fetchJson, peek, report, resilient, UpstreamError, type LiveResult } from "@/lib/livefetch";
 
 // "Cost to trade now · estimated by Jupiter": buy and sell quotes for $100 and $1,000 in USDC on Solana,
 // from Jupiter's free keyless API (same approach as scripts/quote_check.py). Server-side, reused 60 seconds.
@@ -19,6 +19,9 @@ export const TRADE_SIZES = [100, 1_000] as const;
 
 export type Cost = { usd: number; buyPct: number | null; sellPct: number | null };
 export type Costs = { price: number; costs: Cost[] };
+
+/** Where a token page keeps its last good quotes (lib/livefetch.ts). */
+const costsKey = (mint: string) => `jup-costs:${mint}`;
 
 function jupiterHeaders(): Record<string, string> {
   const key = process.env.JUPITER_API_KEY?.trim();
@@ -64,7 +67,7 @@ async function quote(inputMint: string, outputMint: string, amount: bigint): Pro
  */
 export async function getCosts(mint: string, allMints: string[]): Promise<LiveResult<Costs> | null> {
   await connection(); // request-time data: never run while prerendering
-  return resilient(`jup-costs:${mint}`, TTL, async () => {
+  return resilient(costsKey(mint), TTL, async () => {
     const prices = await getPrices(allMints);
     if (!prices || prices.delayed) throw new UpstreamError("Jupiter price unavailable");
     const info = prices.value[mint];
@@ -88,4 +91,21 @@ export async function getCosts(mint: string, allMints: string[]): Promise<LiveRe
     if (costs.every((c) => c.buyPct === null && c.sellPct === null)) throw new UpstreamError("every Jupiter quote failed");
     return { price: info.usdPrice, costs };
   });
+}
+
+/**
+ * Sell costs by stock symbol and trade size, for the homepage's Sunday check. Reads only the quotes the token pages
+ * already fetched and kept (no call to Jupiter), and only those fetched within `maxAgeMs`; anything else is null.
+ * Call after connection(): it depends on the time of the request.
+ */
+export async function recentSellCosts(
+  assets: { symbol: string; mint: string }[], maxAgeMs: number,
+): Promise<Record<string, Record<number, number | null> | null>> {
+  const now = Date.now();
+  const snaps = await Promise.all(assets.map((a) => peek<Costs>(costsKey(a.mint))));
+  return Object.fromEntries(assets.map((a, i) => {
+    const snap = snaps[i];
+    const fresh = snap && now - snap.fetchedAt <= maxAgeMs;
+    return [a.symbol, fresh ? Object.fromEntries(snap.value.costs.map((c) => [c.usd, c.sellPct])) : null];
+  }));
 }

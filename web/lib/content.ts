@@ -14,6 +14,20 @@ export const FINDINGS = findingsJson as typeof findingsJson & {
 };
 export const LINES = FINDINGS.lines;
 
+/**
+ * The seller figure behind the homepage's Sunday check: the same result as the finding card (weekend_drop, Primary 2),
+ * plus the move size it applies to. Checked when this module loads, so the build fails if the export lacks it.
+ */
+export const SELLER = (() => {
+  const data = FINDINGS as unknown as Record<string, unknown>;
+  const r = data.weekend_drop as Partial<Result> | undefined;
+  const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+  if (!r || !isNum(r.estimate) || !isNum(r.ci_low) || !isNum(r.ci_high) || !isNum(r.n) || !isNum(data.threshold)) {
+    throw new Error("web/data/findings.json lacks weekend_drop (estimate, ci_low, ci_high, n) or threshold: the Sunday check needs them");
+  }
+  return { estimate: r.estimate, ci_low: r.ci_low, ci_high: r.ci_high, n: r.n, threshold: data.threshold };
+})();
+
 /** Weekend vs weekday pool volume, from liquidity_check.md (5 xStocks pools). */
 export const WEEKEND_VOLUME = FINDINGS.weekend_volume as {
   ratios: Record<string, number>; low: number; high: number; measure: string; window_end: string; source: string;

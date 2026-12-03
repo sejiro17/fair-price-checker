@@ -113,13 +113,16 @@ async function LastWeekendBody() {
           })}
         </tbody>
       </table>
+      <p className="mt-3 text-[13px] leading-relaxed text-muted">
+        0.50 means half the weekend move was still there. Above 1 means the move kept going.
+      </p>
 
       <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-fg">
         One weekend is not evidence. The finding is the typical result across {research.periods} weekends.
       </p>
       <p className="mt-3 text-[13px] leading-relaxed text-muted">
         Both moves are measured from the Friday close, with the same rules as the research. Share still there is the Monday
-        move divided by the weekend move (1: the whole move held; 0: none of it), shown for weekend moves of 0.5% or more;
+        move divided by the weekend move, shown for weekend moves of 0.5% or more;
         faint rows moved less. &ldquo;—&rdquo;: no usable price at that exact hour.
       </p>
       <p className="mt-2 font-mono text-[10.5px] text-muted">

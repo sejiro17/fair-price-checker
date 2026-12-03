@@ -19,7 +19,10 @@ export function FindingCard() {
           <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">Weekend drops of 1% or more &middot; 14 stocks</p>
           <p className="mt-3 font-serif text-[1.45rem] leading-snug text-fg sm:text-2xl">{LINES.weekend_drop}</p>
           <p className="tabular mt-4 font-mono text-[11px] leading-relaxed text-muted">{resultDetail(FINDINGS.weekend_drop)}</p>
-          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <a href="#sunday-check" className="inline-flex w-fit items-center rounded-full bg-lilac px-4 py-2 font-mono text-xs text-ink transition-colors hover:bg-lilac/85 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-lilac">
+              Try the Sunday check
+            </a>
             <Link href="/finding" className="inline-flex w-fit items-center gap-2 font-mono text-xs text-fg underline decoration-line underline-offset-4 transition-colors hover:decoration-lilac">
               See the research <span aria-hidden="true">&rarr;</span>
             </Link>
