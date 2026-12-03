@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChartFrame, MoveScatter, RangeChart, RatioBars } from "@/components/charts";
 import { LampDrawing } from "@/components/Lamp";
-import { FINDINGS, LINES, WEEKEND_VOLUME, type Result } from "@/lib/content";
+import { ATTRIBUTION, FINDINGS, LINES, WEEKEND_VOLUME, type Result } from "@/lib/content";
 import { RESEARCH_PERIOD, stockWeekendPoints } from "@/lib/research";
 
 export const metadata: Metadata = { title: "The weekend finding" };
@@ -147,6 +147,11 @@ export default function FindingPage() {
         >
           <RatioBars rows={volRows} />
         </ChartFrame>
+        <p className="mt-2 font-mono text-[10.5px] text-muted">
+          On-chain data provided by{" "}
+          <a href={ATTRIBUTION.geckoterminal} target="_blank" rel="noopener noreferrer"
+            className="text-fg underline decoration-line underline-offset-4 transition-colors hover:decoration-lilac">GeckoTerminal</a>
+        </p>
       </Step>
 
       {/* f. What this means for you */}

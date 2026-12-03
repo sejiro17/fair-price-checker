@@ -202,6 +202,7 @@ function WeekendVolume({ asset }: { asset: Asset }) {
   const own = v.ratios[asset.symbol];
   const checked = Object.keys(v.ratios).join(", ");
   return (
+  <>
     <div className="mt-4 rounded-2xl border border-line bg-[#0c0c0c] p-5 sm:p-6">
       <p className="text-[15px] leading-relaxed text-fg">
         In the Solana pools we checked, weekend hourly trading volume has run at roughly a quarter to a third of weekday levels.
@@ -215,6 +216,10 @@ function WeekendVolume({ asset }: { asset: Asset }) {
         This is trading volume, not cost. Whether trading costs more on weekends has not been settled yet.
       </p>
     </div>
+    <Attribution>
+      On-chain data provided by <a href={ATTRIBUTION.geckoterminal} target="_blank" rel="noopener noreferrer" className={linkCls}>GeckoTerminal</a>
+    </Attribution>
+  </>
   );
 }
 

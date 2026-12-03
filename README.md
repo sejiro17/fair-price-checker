@@ -94,9 +94,13 @@ Every commit in this repository is dated between 1 and 3 Dec 2026. None is dated
 - **2 Dec 2026:** validation against official closes; the "cheapest place to buy" feasibility check (dropped); the weeknight plan and analysis; the liquidity checks and app wording rules; the website: homepage, market status, stock pages with Solana pools and Jupiter costs, and the Finding and Method pages with charts.
 - **3 Dec 2026:** the lilac design and motion; the data check of every unusually large move; the stale-price rule and sensitivity check; the Data checks section on the Method page; retries and last-good fallback for live data.
 
-## How it differs from the CoinGecko Builder Kit
+## How Lightout differs from the Builder Kit recipe
 
-TODO
+The Long Tail Builder Kit's [Tokenized stocks on Solana](https://faint-thicket-5vqq.here.now/recipes/rwa-analytics/) recipe has a section, "Price moves while the US market is closed", that shows hourly prices from `/coins/{id}/market_chart` split by NYSE session. Lightout works on the same question from a different angle:
+
+- **The recipe shows price moves by session. Lightout tests whether weekend moves still held 30 minutes after Monday's open,** using a plan committed before the results, a discovery/test split, validation against official closes, and checks of unusual data points.
+- **It measures what that meant for Sunday sellers** (the headline above), and contrasts weekends with weeknights.
+- **It puts live context next to the finding:** the market's open or closed status, and the live cost to trade each token on Solana, estimated by Jupiter.
 
 ## Run it yourself
 
