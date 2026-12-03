@@ -1,5 +1,6 @@
 import { AssetCard, AssetRow } from "@/components/AssetCard";
 import { AutoRefresh } from "@/components/AutoRefresh";
+import { DelayNote } from "@/components/DelayNote";
 import { Hero, HeroFrame } from "@/components/Hero";
 import { ASSETS, ATTRIBUTION, HEADLINES, STATUS_LABEL, STATUS_LINES } from "@/lib/content";
 import { getLive } from "@/lib/live";
@@ -10,7 +11,7 @@ const copy = { headlines: HEADLINES, lines: STATUS_LINES, labels: STATUS_LABEL }
 export function Unavailable() {
   return (
     <p role="status" className="rounded-2xl border border-line px-5 py-4 font-mono text-xs text-muted">
-      Live data temporarily unavailable. Prices will reappear here as soon as the source responds.
+      Live prices unavailable right now. They will appear here as soon as the source responds.
     </p>
   );
 }
@@ -32,6 +33,7 @@ export async function AssetListLive() {
         <p className="tabular font-mono text-[11px] text-muted">Change since the last official close: {formatClose(lastClose)}</p>
       </div>
       {!live.pricesOk ? <div className="my-4 md:mb-6 md:mt-0"><Unavailable /></div> : null}
+      {live.delayedAt !== null ? <DelayNote label="Prices delayed" at={live.delayedAt} className="my-3 md:-mt-3 md:mb-5" /> : null}
       <ul className="md:hidden">
         {live.assets.map((a) => <AssetRow key={a.coinId} asset={a} status={status} commonClose={lastClose} />)}
       </ul>

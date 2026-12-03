@@ -1,64 +1,47 @@
 import "server-only";
 import { connection } from "next/server";
+import { fetchJson, report, resilient, UpstreamError, type LiveResult } from "@/lib/livefetch";
 
 // "Cost to trade now · estimated by Jupiter": buy and sell quotes for $100 and $1,000 in USDC on Solana,
-// from Jupiter's free keyless API (same approach as scripts/quote_check.py). Server-side, cached 60 seconds.
+// from Jupiter's free keyless API (same approach as scripts/quote_check.py). Server-side, reused 60 seconds.
+// Retries, the last good snapshot and logging live in lib/livefetch.ts.
 // Endpoints checked on 2 Dec 2026 against developers.jup.ag: Price API v3 (`ids`, returns usdPrice and decimals)
 // and the swap v1 quote endpoint (inputMint, outputMint, amount, slippageBps; returns outAmount).
 // The API key, if set, comes from the JUPITER_API_KEY environment variable (server only, sent in the x-api-key
 // header, never logged). Without it the keyless limit applies: 30 requests per minute in total, so prices are
 // fetched in one batch for all tokens.
 
-const BASE = "https://api.jup.ag";
+// JUPITER_BASE_URL is for local testing only (pointing at a mock to simulate timeouts); unset in production.
+const BASE = process.env.JUPITER_BASE_URL || "https://api.jup.ag";
 const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const USDC_DECIMALS = 6;
 const TTL = 60_000;
-const FAIL_TTL = 15_000;
 export const TRADE_SIZES = [100, 1_000] as const;
 
 export type Cost = { usd: number; buyPct: number | null; sellPct: number | null };
-export type Costs = { price: number; costs: Cost[]; fetchedAt: number };
+export type Costs = { price: number; costs: Cost[] };
 
 function jupiterHeaders(): Record<string, string> {
   const key = process.env.JUPITER_API_KEY?.trim();
   return key ? { accept: "application/json", "x-api-key": key } : { accept: "application/json" };
 }
 
-async function getJson(path: string, params: Record<string, string>): Promise<unknown> {
-  const res = await fetch(`${BASE}${path}?${new URLSearchParams(params)}`, {
-    headers: jupiterHeaders(), cache: "no-store", signal: AbortSignal.timeout(10_000),
-  });
-  if (!res.ok) throw new Error(`Jupiter ${path} returned ${res.status}`);
-  return res.json();
-}
+const getJson = (path: string, params: Record<string, string>) =>
+  fetchJson(`${BASE}${path}?${new URLSearchParams(params)}`, jupiterHeaders(), `Jupiter ${path}`);
 
 type PriceInfo = { usdPrice: number; decimals: number };
-let priceCache: { at: number; key: string; value: Record<string, PriceInfo> | null; pending?: Promise<Record<string, PriceInfo> | null> } =
-  { at: 0, key: "", value: null };
 
-/** Current Jupiter prices and decimals for all mints in one call (cached 60 s). */
-async function getPrices(mints: string[]): Promise<Record<string, PriceInfo> | null> {
+/** Current Jupiter prices and decimals for all mints in one call (reused for 60 s, shared by every token page). */
+function getPrices(mints: string[]): Promise<LiveResult<Record<string, PriceInfo>> | null> {
   const key = mints.join(",");
-  const fresh = Date.now() - priceCache.at < (priceCache.value ? TTL : FAIL_TTL);
-  if (priceCache.key === key && fresh && !priceCache.pending) return priceCache.value;
-  if (priceCache.key === key && priceCache.pending) return priceCache.pending;
-  const pending = (async () => {
-    try {
-      const data = (await getJson("/price/v3", { ids: key })) as Record<string, Partial<PriceInfo>>;
-      const out: Record<string, PriceInfo> = {};
-      for (const [mint, v] of Object.entries(data)) {
-        if (typeof v?.usdPrice === "number" && typeof v?.decimals === "number") out[mint] = { usdPrice: v.usdPrice, decimals: v.decimals };
-      }
-      return out;
-    } catch (err) {
-      console.error(`[jupiter price] ${(err as Error).message}`);
-      return null;
+  return resilient(`jup-prices:${key}`, TTL, async () => {
+    const data = (await getJson("/price/v3", { ids: key })) as Record<string, Partial<PriceInfo>>;
+    const out: Record<string, PriceInfo> = {};
+    for (const [mint, v] of Object.entries(data)) {
+      if (typeof v?.usdPrice === "number" && typeof v?.decimals === "number") out[mint] = { usdPrice: v.usdPrice, decimals: v.decimals };
     }
-  })();
-  priceCache = { ...priceCache, key, pending };
-  const value = await pending;
-  priceCache = { at: Date.now(), key, value };
-  return value;
+    return out;
+  });
 }
 
 async function quote(inputMint: string, outputMint: string, amount: bigint): Promise<bigint | null> {
@@ -67,28 +50,26 @@ async function quote(inputMint: string, outputMint: string, amount: bigint): Pro
       { outAmount?: string };
     return q.outAmount ? BigInt(q.outAmount) : null;
   } catch (err) {
-    console.error(`[jupiter quote] ${(err as Error).message}`);
+    report("jupiter quote", err);
     return null;
   }
 }
-
-const costCache = new Map<string, { at: number; value: Costs | null; pending?: Promise<Costs | null> }>();
 
 /**
  * Effective cost against Jupiter's current price, in %. Positive means it costs you.
  *   buy:  (USDC spent / tokens received) / price - 1
  *   sell: 1 - USDC received / (USD value of the tokens sold at the current price)
  * Quotes include DEX fees; they exclude slippage beyond the quote and Solana network fees.
+ * Costs are only computed against a fresh price: if Jupiter's price is delayed or every quote fails, the whole
+ * table falls back to its own last good snapshot, so prices and quotes always come from the same moment.
  */
-export async function getCosts(mint: string, allMints: string[]): Promise<Costs | null> {
+export async function getCosts(mint: string, allMints: string[]): Promise<LiveResult<Costs> | null> {
   await connection(); // request-time data: never run while prerendering
-  const hit = costCache.get(mint);
-  if (hit?.pending) return hit.pending;
-  if (hit && Date.now() - hit.at < (hit.value ? TTL : FAIL_TTL)) return hit.value;
-  const pending = (async () => {
+  return resilient(`jup-costs:${mint}`, TTL, async () => {
     const prices = await getPrices(allMints);
-    const info = prices?.[mint];
-    if (!info) return null;
+    if (!prices || prices.delayed) throw new UpstreamError("Jupiter price unavailable");
+    const info = prices.value[mint];
+    if (!info) throw new UpstreamError("Jupiter has no price for this token");
     const unit = BigInt(10) ** BigInt(info.decimals);
     const results = await Promise.all(TRADE_SIZES.flatMap((usd) => {
       const sellTokens = BigInt(Math.round((usd / info.usdPrice) * Number(unit)));
@@ -105,11 +86,7 @@ export async function getCosts(mint: string, allMints: string[]): Promise<Costs 
       const sellPct = received ? (1 - Number(received) / 10 ** USDC_DECIMALS / (sellTokens * info.usdPrice)) * 100 : null;
       return { usd, buyPct, sellPct };
     });
-    if (costs.every((c) => c.buyPct === null && c.sellPct === null)) return null;
-    return { price: info.usdPrice, costs, fetchedAt: Date.now() };
-  })();
-  costCache.set(mint, { at: Date.now(), value: null, pending });
-  const value = await pending;
-  costCache.set(mint, { at: Date.now(), value });
-  return value;
+    if (costs.every((c) => c.buyPct === null && c.sellPct === null)) throw new UpstreamError("every Jupiter quote failed");
+    return { price: info.usdPrice, costs };
+  });
 }
