@@ -107,7 +107,7 @@ async function CostsLive({ asset }: { asset: Asset }) {
   if (!result) {
     return (
       <p role="status" className="mt-4 rounded-2xl border border-line bg-[#0c0c0c] px-5 py-4 font-mono text-xs text-muted">
-        Trading costs unavailable right now. They will appear here as soon as Jupiter responds.
+        Price impact unavailable right now. They will appear here as soon as Jupiter responds.
       </p>
     );
   }

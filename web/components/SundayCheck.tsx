@@ -67,7 +67,7 @@ export function SundayCheck({ stocks, seller }: { stocks: string[]; seller: Sell
         range {dollars(amount * seller.ci_low)} to {dollars(amount * seller.ci_high)}
       </p>
       <p aria-live="polite" className="mt-4 font-mono text-[12px] text-muted">
-        {now && "unavailable" in now ? "Live cost unavailable right now" : (
+        {now && "unavailable" in now ? "Live impact unavailable right now" : (
           <>Live sell impact on Jupiter, before fees: <span className="tabular text-fg">{now ? impact(now.pct) : "—"}</span></>
         )}
       </p>
