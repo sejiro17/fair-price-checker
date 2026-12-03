@@ -1,8 +1,11 @@
 import Link from "next/link";
-import { ChartFrame, MoveScatter, RangeChart, RatioBars } from "@/components/charts";
+import { Suspense } from "react";
+import { ChartFrame, MoveScatter, RangeChart, RatioBars, RingLegend } from "@/components/charts";
+import { LastWeekendSection, ringLabel, weekendSpan } from "@/components/LastWeekend";
 import { LampDrawing } from "@/components/Lamp";
 import { pageMeta } from "@/lib/meta";
 import { ATTRIBUTION, FINDINGS, LINES, WEEKEND_VOLUME, type Result } from "@/lib/content";
+import { getLastWeekend, type LastWeekend } from "@/lib/last-weekend";
 import { RESEARCH_PERIOD, stockWeekendPoints } from "@/lib/research";
 
 export const metadata = pageMeta({
@@ -25,11 +28,46 @@ function Step({ n, takeaway, children }: { n: string; takeaway: string; children
   );
 }
 
-export default function FindingPage() {
+/** The research scatter, plus last weekend's stocks as rings when they are loaded. Research dots and lines are unchanged. */
+function Scatter({ last }: { last: LastWeekend | null }) {
   const F = FINDINGS;
+  const wkFade = F.weekend_fade;
   const points = stockWeekendPoints();
   const fitted = points.filter((p) => Math.abs(p.m) >= 0.5).length;
   const beyond = points.filter((p) => Math.abs(p.m) > 10 || Math.abs(p.g) > 10).length;
+  const date = last?.times.saturday ?? "";
+  const rings = (last?.rows ?? []).flatMap((r) =>
+    r.m === null || r.g === null ? [] : [{ symbol: r.asset.symbol, date, m: 100 * r.m, g: 100 * r.g }]);
+  const label = last && rings.length ? `${ringLabel(last)}, ${weekendSpan(last)}` : "";
+  return (
+    <ChartFrame
+      title="Weekend move vs Monday, one dot per stock-weekend"
+      period={RESEARCH_PERIOD}
+      summary={`Scatter of ${points.length} stock-weekends. Weekend move on the horizontal axis, the change from Friday's close to 30 minutes after Monday's open on the vertical. The dotted diagonal marks a move that fully held. Pre-registered slope on moves of 0.5% or more: ${num(F.weekend_slope.estimate)} (95% range ${range(F.weekend_slope, num)}); median share kept ${num(wkFade.estimate)} (${range(wkFade, num)}).${label ? ` Outlined rings: ${rings.length} stocks, ${label}.` : ""}`}
+      caption={
+        <>
+          {points.length} stock-weekends from 14 stocks. Dots on the grey dotted diagonal kept their whole weekend move. The lilac
+          dashed line is the pre-registered fit, which uses weekend moves of 0.5% or more ({fitted} stock-weekends, brighter dots; lighter dots are
+          smaller moves, not used): slope <span className="tabular font-mono text-fg">{num(F.weekend_slope.estimate)}</span> (95%
+          range {range(F.weekend_slope, num)}), and the median share of the move still there was{" "}
+          <span className="tabular font-mono text-fg">{num(wkFade.estimate)}</span> ({range(wkFade, num)}). 1 would mean the whole
+          move held; 0, none of it. {beyond > 0 ? `${beyond} dots beyond ±10% are drawn at the edge.` : null}
+        </>
+      }
+    >
+      <MoveScatter points={points} fit={{ slope: F.weekend_fit_line.slope, intercept: 100 * F.weekend_fit_line.intercept }}
+        rings={rings} ringLabel={label} />
+      {last && rings.length ? <RingLegend label={ringLabel(last)} /> : null}
+    </ChartFrame>
+  );
+}
+
+async function ScatterLive() {
+  return <Scatter last={await getLastWeekend()} />;
+}
+
+export default function FindingPage() {
+  const F = FINDINGS;
   const drop = F.weekend_drop, rally = F.weekend_rally;
   const wkFade = F.weekend_fade, ntFade = F.weeknight_fade, diff = F.night_vs_weekend_fade;
   const vol = WEEKEND_VOLUME;
@@ -51,26 +89,15 @@ export default function FindingPage() {
         through the weekends from {RESEARCH_PERIOD}, and compared the weekend price with the price 30 minutes after Monday&rsquo;s open.
       </p>
 
-      {/* b. Scatter */}
+      {/* b. Scatter (last weekend's rings stream in; the fallback is the same chart without them) */}
       <Step n="01" takeaway="Weekend moves in tokenized stocks typically fade by about half by early Monday.">
-        <ChartFrame
-          title="Weekend move vs Monday, one dot per stock-weekend"
-          period={RESEARCH_PERIOD}
-          summary={`Scatter of ${points.length} stock-weekends. Weekend move on the horizontal axis, the change from Friday's close to 30 minutes after Monday's open on the vertical. The dotted diagonal marks a move that fully held. Pre-registered slope on moves of 0.5% or more: ${num(F.weekend_slope.estimate)} (95% range ${range(F.weekend_slope, num)}); median share kept ${num(wkFade.estimate)} (${range(wkFade, num)}).`}
-          caption={
-            <>
-              {points.length} stock-weekends from 14 stocks. Dots on the grey dotted diagonal kept their whole weekend move. The lilac
-              dashed line is the pre-registered fit, which uses weekend moves of 0.5% or more ({fitted} stock-weekends, brighter dots; lighter dots are
-              smaller moves, not used): slope <span className="tabular font-mono text-fg">{num(F.weekend_slope.estimate)}</span> (95%
-              range {range(F.weekend_slope, num)}), and the median share of the move still there was{" "}
-              <span className="tabular font-mono text-fg">{num(wkFade.estimate)}</span> ({range(wkFade, num)}). 1 would mean the whole
-              move held; 0, none of it. {beyond > 0 ? `${beyond} dots beyond ±10% are drawn at the edge.` : null}
-            </>
-          }
-        >
-          <MoveScatter points={points} fit={{ slope: F.weekend_fit_line.slope, intercept: 100 * F.weekend_fit_line.intercept }} />
-        </ChartFrame>
+        <Suspense fallback={<Scatter last={null} />}>
+          <ScatterLive />
+        </Suspense>
       </Step>
+
+      {/* b2. Last weekend (live context, not part of the research) */}
+      <LastWeekendSection />
 
       {/* c. Headline */}
       <Step n="02" takeaway="The drop side is the clear finding.">

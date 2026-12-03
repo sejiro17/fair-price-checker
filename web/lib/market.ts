@@ -30,7 +30,7 @@ function nyParts(ms: number) {
 }
 
 /** The UTC instant for a New York wall-clock time (handles daylight saving). */
-function nyToUtc(date: string, hour: number, minute = 0): number {
+export function nyToUtc(date: string, hour: number, minute = 0): number {
   const [y, m, d] = date.split("-").map(Number);
   const guess = Date.UTC(y, m - 1, d, hour, minute);
   let t = guess;
@@ -48,12 +48,12 @@ export function nyDate(ms: number): string {
   return `${p.y}-${String(p.m).padStart(2, "0")}-${String(p.d).padStart(2, "0")}`;
 }
 
-function addDays(date: string, n: number): string {
+export function addDays(date: string, n: number): string {
   const [y, m, d] = date.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d) + n * DAY).toISOString().slice(0, 10);
 }
 
-function weekday(date: string): number {
+export function weekday(date: string): number {
   const [y, m, d] = date.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d)).getUTCDay(); // 0 = Sunday
 }

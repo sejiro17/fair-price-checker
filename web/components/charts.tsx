@@ -65,8 +65,12 @@ function LineLabel({ right, baseline, color, text, size = 9.5, under }: {
   );
 }
 
-export function MoveScatter({ points, fit, limit = 10, fitMin = 0.5 }: {
-  points: Point[]; fit?: { slope: number; intercept: number }; limit?: number; fitMin?: number;
+/**
+ * rings: extra stock-weekends drawn as outlined lilac rings on top (last weekend on the Finding page), labelled with
+ * ringLabel in their tooltips. They are not part of the research and change nothing else in the chart.
+ */
+export function MoveScatter({ points, fit, limit = 10, fitMin = 0.5, rings = [], ringLabel = "" }: {
+  points: Point[]; fit?: { slope: number; intercept: number }; limit?: number; fitMin?: number; rings?: Point[]; ringLabel?: string;
 }) {
   const W = 400, H = 340, L = 34, R = 10, T = 12, B = 34;
   const x = (v: number) => L + ((Math.max(-limit, Math.min(limit, v)) + limit) / (2 * limit)) * (W - L - R);
@@ -115,6 +119,19 @@ export function MoveScatter({ points, fit, limit = 10, fitMin = 0.5 }: {
             stroke={LILAC} strokeWidth="1.25" strokeDasharray="5 4" />
         </g>
       ) : null}
+      {/* last weekend: outlined rings over everything above, appearing after the fitted line */}
+      {rings.length ? (
+        <g className="rv-fade" style={delay(0.85)}>
+          {rings.map((p) => {
+            const out = Math.abs(p.m) > limit || Math.abs(p.g) > limit;
+            return (
+              <circle key={p.symbol} cx={x(p.m)} cy={y(p.g)} r="4.25" fill="none" stroke={LILAC} strokeWidth="1.25">
+                <title>{`${p.symbol}, ${ringLabel}: move ${signed(p.m, 2)}%, Monday ${signed(p.g, 2)}%${out ? " (beyond the axis, drawn at the edge)" : ""}`}</title>
+              </circle>
+            );
+          })}
+        </g>
+      ) : null}
       {/* line labels last, on small dark boxes, so no dot sits on top of them */}
       {/* left of the diagonal's top end, so the box never covers the line (it crosses x(limit) - 22 at the box's bottom) */}
       <g className="rv-fade" style={delay(1.1)}>
@@ -131,6 +148,18 @@ export function MoveScatter({ points, fit, limit = 10, fitMin = 0.5 }: {
         At Monday open + 30 min, from Friday close
       </text>
     </svg>
+  );
+}
+
+/** Legend entry for MoveScatter's rings. */
+export function RingLegend({ label }: { label: string }) {
+  return (
+    <p className="mt-2 flex items-center justify-center gap-2 font-mono text-[10.5px] text-muted">
+      <svg width="11" height="11" viewBox="0 0 11 11" aria-hidden="true">
+        <circle cx="5.5" cy="5.5" r="4.25" fill="none" stroke={LILAC} strokeWidth="1.25" />
+      </svg>
+      {label}
+    </p>
   );
 }
 

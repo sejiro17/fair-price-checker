@@ -64,6 +64,7 @@ All calls use the CoinGecko **Pro API** (`pro-api.coingecko.com/api/v3`, key in 
 |---|---|
 | `/simple/price` | The current price of every token, in one call. |
 | `/coins/{id}/market_chart/range` | The token's hourly price at the last official close hour: the starting point for every "% since close". |
+| `/coins/{id}/market_chart/range` (last weekend) | Each stock's hourly prices around the most recent completed weekend, for "Last weekend: how it played out" on [/finding](https://lightoutapp.vercel.app/finding): one call per stock per weekend, measured with the research's own rules and shown as context, not part of the research. |
 | `/onchain/networks/solana/tokens/{mint}/pools` | The top Solana pools on each stock page. |
 
 The site credits its sources where the data appears: "Data provided by CoinGecko", linking to coingecko.com, and "On-chain data provided by GeckoTerminal".
@@ -111,7 +112,7 @@ git clone https://github.com/sejiro17/lightout.git
 cd lightout
 ```
 
-**API keys.** Copy `.env.example` to `.env` (for the Python scripts) and to `web/.env.local` (for the website), then add your own `COINGECKO_API_KEY` (a CoinGecko plan with Pro API access) and, optionally, `JUPITER_API_KEY` (without it, Jupiter's keyless limit applies) and `COINGECKO_DEMO_API_KEY` (a free CoinGecko Demo key: the website switches to it if the Pro API rejects `COINGECKO_API_KEY`, and then keeps to a fixed call budget of at most 272 calls a day, with prices refreshing every 10 minutes). Never commit these files; they are ignored by git.
+**API keys.** Copy `.env.example` to `.env` (for the Python scripts) and to `web/.env.local` (for the website), then add your own `COINGECKO_API_KEY` (a CoinGecko plan with Pro API access) and, optionally, `JUPITER_API_KEY` (without it, Jupiter's keyless limit applies) and `COINGECKO_DEMO_API_KEY` (a free CoinGecko Demo key: the website switches to it if the Pro API rejects `COINGECKO_API_KEY`, and then keeps to a fixed call budget of at most 298 calls a day, with prices refreshing every 10 minutes). Never commit these files; they are ignored by git.
 
 ### The Python analysis
 

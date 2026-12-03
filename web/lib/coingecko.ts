@@ -22,7 +22,11 @@ import { nyDate } from "@/lib/market";
 //           hour until the close-hour point appears (it is
 //           published some time after the hour), capped at
 //           4 calls per token per New York day (16 x 4)
-//   worst case                                               at most 272 a day (about 8,400 a month)
+//   weekend  last weekend on /finding: one call per stock    at most  26 a day
+//           once Monday's point is out (14 a week); a stock
+//           not out yet is asked again at most once an hour,
+//           capped at 26 calls a day in all
+//   worst case                                               at most 298 a day (about 9,200 a month)
 // Pro mode does not use the gate and behaves as before.
 
 const PRO = "https://pro-api.coingecko.com/api/v3";
@@ -37,6 +41,8 @@ const DEMO_POOL_EVERY = 6 * HOUR;
 const DEMO_CLOSE_RETRY = HOUR; // a close whose point is not published yet is asked again after an hour
 const DEMO_CLOSE_PER_DAY = 4; // close calls per token per New York day, so retries never break the budget
 const DEMO_TIMEOUT = [4_000]; // one try, no retry
+const DEMO_WEEKEND_RETRY = HOUR; // last weekend: a stock whose Monday point is not out yet is asked again after an hour
+const DEMO_WEEKEND_PER_DAY = 26; // last weekend: calls per New York day, all stocks together
 
 export type Prices = { prices: Record<string, number> };
 
@@ -167,6 +173,17 @@ export async function getPools(mint: string, limit = 5): Promise<LiveResult<Pool
       .slice(0, limit);
     return stamp(pools, answer.at);
   });
+}
+
+/**
+ * One token's hourly prices between two instants (ms), for last weekend on the Finding page (lib/last-weekend.ts).
+ * Same endpoint and parameters as the research (scripts/pull_history.py). Throws if the call fails or is not due.
+ */
+export async function getHourlyRange(coinId: string, from: number, to: number): Promise<[number, number][]> {
+  const answer = await get(`/coins/${coinId}/market_chart/range`, {
+    vs_currency: "usd", interval: "hourly", from: String(Math.floor(from / 1000)), to: String(Math.floor(to / 1000)),
+  }, { key: `weekend:${coinId}:${to}`, every: DEMO_WEEKEND_RETRY, perDay: { key: "weekend", max: DEMO_WEEKEND_PER_DAY } });
+  return (answer.data as { prices?: [number, number][] }).prices ?? [];
 }
 
 /**

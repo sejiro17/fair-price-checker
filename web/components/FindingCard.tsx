@@ -19,9 +19,14 @@ export function FindingCard() {
           <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted">Weekend drops of 1% or more &middot; 14 stocks</p>
           <p className="mt-3 font-serif text-[1.45rem] leading-snug text-fg sm:text-2xl">{LINES.weekend_drop}</p>
           <p className="tabular mt-4 font-mono text-[11px] leading-relaxed text-muted">{resultDetail(FINDINGS.weekend_drop)}</p>
-          <Link href="/finding" className="mt-6 inline-flex w-fit items-center gap-2 font-mono text-xs text-fg underline decoration-line underline-offset-4 transition-colors hover:decoration-lilac">
-            See the research <span aria-hidden="true">&rarr;</span>
-          </Link>
+          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
+            <Link href="/finding" className="inline-flex w-fit items-center gap-2 font-mono text-xs text-fg underline decoration-line underline-offset-4 transition-colors hover:decoration-lilac">
+              See the research <span aria-hidden="true">&rarr;</span>
+            </Link>
+            <Link href="/finding#last-weekend" className="inline-flex w-fit items-center gap-2 font-mono text-xs text-muted underline decoration-line underline-offset-4 transition-colors hover:text-fg hover:decoration-lilac">
+              Last weekend: how it played out <span aria-hidden="true">&rarr;</span>
+            </Link>
+          </div>
         </div>
       </div>
     </section>

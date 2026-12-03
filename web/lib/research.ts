@@ -11,6 +11,9 @@ const WEEKENDS = weekendsJson as unknown as MoveRows; // rows are [date, m %, g 
 
 export const RESEARCH_PERIOD = WEEKENDS.period;
 
+/** Saturday of the last weekend in the research (later weekends are not part of it). */
+export const RESEARCH_LAST_SATURDAY = Object.values(WEEKENDS.rows).flat().reduce((max, [d]) => (d > max ? d : max), "");
+
 /** Every included stock-weekend (14 stocks, ETFs left out), for the scatter. */
 export function stockWeekendPoints(): Point[] {
   const stocks = new Set(ASSETS.filter((a) => a.type === "stock").map((a) => a.symbol));
