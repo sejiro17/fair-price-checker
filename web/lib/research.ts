@@ -19,6 +19,15 @@ export function stockWeekendPoints(): Point[] {
     .flatMap(([symbol, rows]) => rows.map(([date, m, g]) => ({ symbol, date, m, g })));
 }
 
+/**
+ * Notes on weekends with a move above 15% that appear on stock pages (data_check_nov2026.md, decided 3 Dec 2026).
+ * Keyed by token, then by the weekend's Saturday. A note shows only when that weekend is in the table shown.
+ */
+export const WEEKEND_NOTES: Record<string, Record<string, string>> = {
+  NVDAx: { "2026-11-21": "Real move, verified against official NVDA prices." },
+  AMDx: { "2026-05-09": "Thin trading: the weekend price came from very few trades in a new pool." },
+};
+
 /** One token's included weekends, most recent first. */
 export function pastWeekends(symbol: string, limit = 20): [string, number, number][] {
   return [...(WEEKENDS.rows[symbol] ?? [])].reverse().slice(0, limit);

@@ -5,6 +5,7 @@ import { Suspense, type ReactNode } from "react";
 import { changeText, EtfPill, money, toneOf } from "@/components/AssetCard";
 import { AutoRefresh } from "@/components/AutoRefresh";
 import { CopyButton } from "@/components/CopyButton";
+import { DelayNote } from "@/components/DelayNote";
 import { Flash, Reveal } from "@/components/Motion";
 import { Unavailable } from "@/components/Live";
 import { getPools } from "@/lib/coingecko";
@@ -15,7 +16,7 @@ import { getCosts } from "@/lib/jupiter";
 import { getLive } from "@/lib/live";
 import { formatClose } from "@/lib/market";
 import { PastWeekends } from "@/components/charts";
-import { pastWeekends, RESEARCH_PERIOD } from "@/lib/research";
+import { pastWeekends, RESEARCH_PERIOD, WEEKEND_NOTES } from "@/lib/research";
 
 export function generateStaticParams() {
   return ASSETS.map((a) => ({ symbol: a.symbol }));
@@ -61,6 +62,7 @@ async function HeaderLive({ asset }: { asset: Asset }) {
       {!live.pricesOk ? <div className="mt-6"><Unavailable /></div> : null}
       <p className="mt-7 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">Price across venues &middot; CoinGecko</p>
       <p className="tabular mt-2 font-mono text-5xl leading-none tracking-tight sm:text-6xl"><Flash value={a.price}>{a.price === null ? "—" : money(a.price)}</Flash></p>
+      {live.delayedAt !== null ? <DelayNote label="Prices delayed" at={live.delayedAt} className="mt-2" /> : null}
       <p className="mt-3 font-mono text-xs text-muted">
         <span className={`tabular text-base ${toneOf(a.change)}`}>{a.change === null ? "—" : changeText(a.change)}</span>{" "}
         {a.change === null && a.price !== null ? "last close unavailable" : `since ${formatClose(lastClose)}`}
@@ -89,14 +91,15 @@ async function HeaderLive({ asset }: { asset: Asset }) {
 
 /** Cost to trade now: Jupiter quotes for $100 and $1,000, buy and sell. */
 async function CostsLive({ asset }: { asset: Asset }) {
-  const data = await getCosts(asset.mint, ASSETS.map((a) => a.mint));
-  if (!data) {
+  const result = await getCosts(asset.mint, ASSETS.map((a) => a.mint));
+  if (!result) {
     return (
-      <p role="status" className="mt-4 rounded-2xl border border-line px-5 py-4 font-mono text-xs text-muted">
-        Trading costs temporarily unavailable. They will reappear here as soon as Jupiter responds.
+      <p role="status" className="mt-4 rounded-2xl border border-line bg-[#0c0c0c] px-5 py-4 font-mono text-xs text-muted">
+        Trading costs unavailable right now. They will appear here as soon as Jupiter responds.
       </p>
     );
   }
+  const data = result.value;
   return (
     <>
       <div className="mt-4 overflow-hidden rounded-2xl border border-line">
@@ -120,8 +123,9 @@ async function CostsLive({ asset }: { asset: Asset }) {
         </table>
       </div>
       <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-muted">
-        Live Solana price &middot; Jupiter <span className="tabular ml-1 normal-case tracking-normal text-fg">{money(data.price)}</span>
+        {result.delayed ? "Solana price" : "Live Solana price"} &middot; Jupiter <span className="tabular ml-1 normal-case tracking-normal text-fg">{money(data.price)}</span>
       </p>
+      {result.delayed ? <DelayNote label="Quotes delayed" at={result.fetchedAt} className="mt-1" /> : null}
       <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-muted">
         Costs are measured against this price, trading with USDC on Solana. It can differ slightly from the price above,
         which CoinGecko combines across chains and venues. A negative figure means the quote was slightly better than this
@@ -133,12 +137,14 @@ async function CostsLive({ asset }: { asset: Asset }) {
 
 /** Top Solana pools for the token, from CoinGecko's on-chain endpoints. */
 async function PoolsLive({ asset }: { asset: Asset }) {
-  const pools = await getPools(asset.mint);
+  const result = await getPools(asset.mint);
+  const pools = result?.value ?? null;
   return (
     <>
+      {result?.delayed ? <DelayNote label="Pool data delayed" at={result.fetchedAt} className="mt-3" /> : null}
       {pools === null ? (
-        <p role="status" className="mt-4 rounded-2xl border border-line px-5 py-4 font-mono text-xs text-muted">
-          On-chain market data temporarily unavailable.
+        <p role="status" className="mt-4 rounded-2xl border border-line bg-[#0c0c0c] px-5 py-4 font-mono text-xs text-muted">
+          On-chain market data unavailable right now.
         </p>
       ) : pools.length === 0 ? (
         <p className="mt-4 font-mono text-xs text-muted">No Solana pools against USDC, USDT or SOL found for this token.</p>
@@ -178,7 +184,7 @@ function PastWeekendsBlock({ asset }: { asset: Asset }) {
         Monday&rsquo;s open, both against Friday&rsquo;s close. The {rows.length} most recent weekends in the research, newest first.
       </p>
       <Reveal className="mt-3 overflow-x-auto" role="region" aria-label={`Past weekends for ${asset.symbol}`}>
-        <PastWeekends rows={rows} />
+        <PastWeekends rows={rows} notes={WEEKEND_NOTES[asset.symbol]} />
       </Reveal>
       <p className="mt-3 text-[13px] leading-relaxed text-muted">
         {asset.type === "etf"

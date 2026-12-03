@@ -221,7 +221,9 @@ export function RatioBars({ rows }: { rows: { label: string; value: number }[] }
 
 /* ---------- Past weekends for one token: move and Monday gap, most recent first ---------- */
 
-export function PastWeekends({ rows }: { rows: [string, number, number][] }) {
+export function PastWeekends({ rows, notes = {} }: { rows: [string, number, number][]; notes?: Record<string, string> }) {
+  // Footnote markers, numbered in the order the noted weekends appear in the table.
+  const marked = rows.map(([d]) => d).filter((d) => d in notes);
   const max = Math.max(1, ...rows.flatMap(([, m, g]) => [Math.abs(m), Math.abs(g)]));
   const Bar = ({ v }: { v: number }) => {
     const w = (Math.abs(v) / max) * 50;
@@ -235,6 +237,7 @@ export function PastWeekends({ rows }: { rows: [string, number, number][] }) {
   };
   const date = (s: string) => new Date(`${s}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "2-digit", timeZone: "UTC" });
   return (
+    <>
     <table className="w-full font-mono text-[11.5px]">
       <thead>
         <tr className="border-b border-line text-left text-[10.5px] uppercase tracking-[0.12em] text-muted">
@@ -246,7 +249,10 @@ export function PastWeekends({ rows }: { rows: [string, number, number][] }) {
       <tbody>
         {rows.map(([d, m, g], i) => (
           <tr key={d} className="border-b border-line last:border-b-0" style={delay(0.03 * i)}>
-            <td className="tabular whitespace-nowrap py-2 pr-3 text-muted">{date(d)}</td>
+            <td className="tabular whitespace-nowrap py-2 pr-3 text-muted">
+              {date(d)}
+              {d in notes ? <sup className="ml-0.5 text-lilac" aria-label={`note ${marked.indexOf(d) + 1}`}>{marked.indexOf(d) + 1}</sup> : null}
+            </td>
             <td className="w-[22%] py-2 pr-2"><Bar v={m} /></td>
             <td className={`tabular w-[13%] py-2 pr-3 text-right ${m >= 0 ? "text-up" : "text-coral"}`}>{signed(m, 2)}%</td>
             <td className="w-[22%] py-2 pr-2"><Bar v={g} /></td>
@@ -255,5 +261,13 @@ export function PastWeekends({ rows }: { rows: [string, number, number][] }) {
         ))}
       </tbody>
     </table>
+    {marked.length ? (
+      <ol className="mt-3 space-y-1 font-mono text-[11px] leading-relaxed text-muted">
+        {marked.map((d, i) => (
+          <li key={d}><span className="text-lilac">{i + 1}</span> {date(d)}: {notes[d]}</li>
+        ))}
+      </ol>
+    ) : null}
+    </>
   );
 }

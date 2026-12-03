@@ -252,3 +252,7 @@ Nights with D before 1 Aug 2026 are the discovery set; nights on or after that d
 - Many earnings reports come out after the close on weeknights. Earnings dates are not used, so big weeknight moves will include earnings nights.
 - US stocks can trade overnight on some venues, so the "closed" market on a weeknight is not as closed as on a weekend.
 - The night lasts about 8 hours from F_n to W_n, against about 2 days from F to W on a weekend. Weeknight moves are therefore expected to be smaller and the samples above the 1% threshold smaller too.
+
+## Sensitivity check: stale prices (added 3 Dec 2026, after the data check, before computing)
+
+A stock-weekend or stock-night is flagged as possibly stale if any price point the measure uses (F, W and M for weekends; the matching close, night and open points for nights) falls inside a run of 4 or more consecutive hourly points with exactly the same token price. The published results stay the primary results; this check re-runs the primary measures without flagged cases and is reported alongside them, whatever it shows.

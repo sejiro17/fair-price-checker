@@ -7,7 +7,9 @@ import { marketState, type MarketState } from "@/lib/market";
 
 /** closeAt: the official close this asset's change is measured from (today the same for every asset). */
 export type LiveAsset = Asset & { price: number | null; close: number | null; change: number | null; closeAt: number };
-export type Live = { state: MarketState; now: number; assets: LiveAsset[]; pricesOk: boolean; fetchedAt: number | null };
+/** pricesOk: some prices to show (live or last good). delayedAt: when the shown prices were fetched, if they are a
+ * fallback after a failed update (null when live). */
+export type Live = { state: MarketState; now: number; assets: LiveAsset[]; pricesOk: boolean; delayedAt: number | null };
 
 /**
  * Request-time data: market status plus live price and last-close price for every asset, fetched in parallel.
@@ -23,9 +25,9 @@ export const getLive = cache(async (only?: Asset[]): Promise<Live> => {
     Promise.all(list.map((a) => getClose(a.coinId, state.lastClose))),
   ]);
   const assets = list.map((a, i) => {
-    const price = prices?.prices[a.coinId] ?? null;
+    const price = prices?.value.prices[a.coinId] ?? null;
     const close = closes[i];
     return { ...a, price, close, change: price !== null && close ? price / close - 1 : null, closeAt: state.lastClose };
   });
-  return { state, now, assets, pricesOk: prices !== null, fetchedAt: prices?.fetchedAt ?? null };
+  return { state, now, assets, pricesOk: prices !== null, delayedAt: prices?.delayed ? prices.fetchedAt : null };
 });

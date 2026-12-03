@@ -28,3 +28,10 @@ Without a key the site still works and shows a calm "Live data temporarily unava
 - Last official close: the token's hourly price stamped exactly on the last official close hour (rule F in
   `analysis_plan.md`), cached until the next close; a missing point means a missing close, with no fallback.
 - Market calendar (`lib/market.ts`): NYSE holidays and early closes for 2026 and 2027.
+- Slow or failed sources (`lib/livefetch.ts`): every CoinGecko and Jupiter request is tried once (3 s timeout) and
+  retried once (4 s), so a hanging source falls back within about 7 seconds. Each success is saved as the "last
+  good" snapshot in Vercel's Runtime Cache (`@vercel/functions` `getCache`, shared by all instances in a region,
+  kept 24 hours) and in the instance's memory. If the Runtime Cache is not provided or fails, the memory copy is
+  used; the app never depends on it working. If both tries fail, the page shows that snapshot with "Prices delayed · last updated HH:MM" (the time is
+  rendered in the visitor's browser); only with no snapshot at all does it show "unavailable right now". Expected
+  network failures are logged with `console.warn`; anything else stays `console.error`.

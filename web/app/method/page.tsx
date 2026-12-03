@@ -111,6 +111,30 @@ export default function MethodPage() {
           </p>
         </Block>
 
+        {/* Sources: data_check_nov2026.md (cases, verdicts, slope range across checks) and results/sensitivity_stale.md. */}
+        <Block title="Data checks">
+          <p>
+            Every weekend or weeknight move larger than 15%, 7 in all, was checked against independent sources: official
+            prices where we have them, the token&rsquo;s main Solana pool, and news. <strong>4 were real moves</strong>,
+            including the NVDAx weekend of 21 Nov 2026, verified against official NVDA prices. 1 was a data error already
+            removed by the spike rule. 1 was a stale price (AMDx, Feb 2026) that has no effect on the published numbers.
+            1 weekend (AMDx, May 2026) had very thin trading in a new pool.
+          </p>
+          <p>The results were then re-run several times, leaving different cases out each time:</p>
+          <ul className="list-disc space-y-3 pl-5 marker:text-line">
+            <li>The seller headline is unchanged in every check: {pct(F.weekend_drop.estimate)}.</li>
+            <li>The weekend slope stays between 0.42 and 0.55 in every check (published: {F.weekend_slope.estimate.toFixed(2)}).</li>
+            <li>
+              The rally result depends on one extreme but real weekend (NVDAx, 21 Nov 2026). Without it, the range would
+              no longer include zero. It stays in the data.
+            </li>
+            <li>
+              A stale-price check, written down before it was run, left out 18 cases where the price repeated exactly for
+              hours (all GMEx, late 2025). Every published estimate and range stayed the same.
+            </li>
+          </ul>
+        </Block>
+
         <Block title="Limits">
           <ul className="list-disc space-y-3 pl-5 marker:text-line">
             <li>These are token prices, not stock-market prices. &ldquo;30 minutes after Monday&rsquo;s open&rdquo; is the token&rsquo;s price at that time, not the official opening price.</li>

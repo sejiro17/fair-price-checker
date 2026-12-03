@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AssetCard, AssetRow, changeText, toneOf } from "@/components/AssetCard";
 import { AutoRefresh } from "@/components/AutoRefresh";
+import { DelayNote } from "@/components/DelayNote";
 import { Hero, HeroFrame } from "@/components/Hero";
 import { TickerShell } from "@/components/Motion";
 import { ASSETS, ATTRIBUTION, HEADLINES, STATUS_LABEL, STATUS_LINES } from "@/lib/content";
@@ -11,8 +12,8 @@ const copy = { headlines: HEADLINES, lines: STATUS_LINES, labels: STATUS_LABEL }
 
 export function Unavailable() {
   return (
-    <p role="status" className="rounded-2xl border border-line px-5 py-4 font-mono text-xs text-muted">
-      Live data temporarily unavailable. Prices will reappear here as soon as the source responds.
+    <p role="status" className="rounded-2xl border border-line bg-[#0c0c0c] px-5 py-4 font-mono text-xs text-muted">
+      Live prices unavailable right now. They will appear here as soon as the source responds.
     </p>
   );
 }
@@ -34,6 +35,7 @@ export async function AssetListLive() {
         <p className="tabular font-mono text-[11px] text-muted">Change since the last official close: {formatClose(lastClose)}</p>
       </div>
       {!live.pricesOk ? <div className="my-4 md:mb-6 md:mt-0"><Unavailable /></div> : null}
+      {live.delayedAt !== null ? <DelayNote label="Prices delayed" at={live.delayedAt} className="my-3 md:-mt-3 md:mb-5" /> : null}
       <ul className="md:hidden">
         {live.assets.map((a) => <AssetRow key={a.coinId} asset={a} status={status} commonClose={lastClose} />)}
       </ul>
@@ -57,6 +59,14 @@ export async function AssetListLive() {
  */
 export async function TickerLive() {
   const live = await getLive();
+  if (!live.pricesOk) {
+    // Nothing to show: a still strip with the same calm message as the list, rather than sixteen scrolling dashes.
+    return (
+      <div className="ticker ticker-still" role="status">
+        <p className="ticker-message">Live prices unavailable right now</p>
+      </div>
+    );
+  }
   const items = (copy: boolean) => (
     <ul className="ticker-list" aria-hidden={copy || undefined}>
       {live.assets.map((a) => (
@@ -70,12 +80,15 @@ export async function TickerLive() {
     </ul>
   );
   return (
-    <TickerShell label="Change since the last official close, all tokens">
-      <div className="ticker-track">
-        {items(false)}
-        {items(true)}
-      </div>
-    </TickerShell>
+    <>
+      <TickerShell label="Change since the last official close, all tokens">
+        <div className="ticker-track">
+          {items(false)}
+          {items(true)}
+        </div>
+      </TickerShell>
+      {live.delayedAt !== null ? <DelayNote label="Prices delayed" at={live.delayedAt} className="-mt-2 mb-4" /> : null}
+    </>
   );
 }
 
