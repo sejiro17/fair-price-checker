@@ -26,17 +26,19 @@ const STOCKS = ASSETS.filter((a) => a.type === "stock");
 export default function Home() {
   return (
     <>
-      <Intro />
-      <Suspense fallback={<HeroSkeleton />}>
-        <HeroLive />
+      <Suspense fallback={<TickerSkeleton />}>
+        <TickerLive />
       </Suspense>
+      <Intro />
+      {/* the finding question comes before the lamp hero, so it is on the first screen of a phone */}
       <FindingCard />
-      <SundayCheck stocks={STOCKS.map((a) => a.symbol)} seller={SELLER} />
-      {/* the live price strip sits below the finding and the Sunday check, so a first visit starts with the question */}
-      <div className="mt-12 md:mt-16">
-        <Suspense fallback={<TickerSkeleton />}>
-          <TickerLive />
+      <div className="mt-12 md:mt-6">
+        <Suspense fallback={<HeroSkeleton />}>
+          <HeroLive />
         </Suspense>
+      </div>
+      <div className="mt-10 md:mt-14">
+        <SundayCheck stocks={STOCKS.map((a) => a.symbol)} seller={SELLER} />
       </div>
       <Suspense fallback={<ListSkeleton />}>
         <AssetListLive />

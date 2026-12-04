@@ -13,7 +13,7 @@ export function FindingCard() {
   const kicker = <>Weekend drops of 1% or more &middot; 14 stocks</>;
   const detail = resultDetail(FINDINGS.weekend_drop);
   return (
-    <section aria-labelledby="finding-title" className="mt-6 md:mt-20">
+    <section aria-labelledby="finding-title" className="mt-6 md:mt-12">
       <h2 id="finding-title" className="font-serif text-3xl">The weekend finding</h2>
       <div className="mt-3 rounded-2xl border border-line bg-[#0c0c0c] p-5 sm:p-8 md:mt-5 md:p-10">
         <FindingQuestion
