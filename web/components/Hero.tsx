@@ -22,14 +22,15 @@ const clock = (tz: string, ms: number) =>
     .format(new Date(ms));
 
 /**
- * Layout shared by the live hero and its loading skeleton. Phones (under 768px): a small lamp, about
- * a third of the screen height, so the status, headline and clocks fit on the first screen. Desktop unchanged.
+ * Layout shared by the live hero and its loading skeleton. Phones (under 768px): a small lamp, about a sixth of the
+ * screen height, and tight spacing, so the status, headline, clocks and the finding question fit on the first screen.
+ * Desktop unchanged.
  */
 export function HeroFrame({ status, label, children }: { status: Status; label: string; children: ReactNode }) {
   return (
-    <section data-status={status} className="relative isolate grid items-end gap-4 pt-1 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16 md:pt-12">
+    <section data-status={status} className="relative isolate grid items-end gap-3 pt-1 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-16 md:pt-12">
       <div className="hero-glow" aria-hidden="true" />
-      <div className="mx-auto aspect-[200/360] h-[30svh] max-h-64 md:h-auto md:max-h-none md:w-60">
+      <div className="mx-auto aspect-[200/360] h-[16svh] max-h-36 md:h-auto md:max-h-none md:w-60">
         <Lamp className="h-full w-full" />
       </div>
       <div className="pb-2">
@@ -55,27 +56,27 @@ export function Hero({ initial, copy }: { initial: MarketState; copy: Copy }) {
 
   return (
     <HeroFrame status={status} label={copy.labels[status]}>
-      <h1 className="mt-3 font-serif text-[2.35rem] leading-[1.02] tracking-[-0.01em] text-fg sm:text-6xl md:mt-5 md:text-7xl">
+      <h1 className="mt-2 font-serif text-[2.35rem] leading-[1.02] tracking-[-0.01em] text-fg sm:text-6xl md:mt-5 md:text-7xl">
         {copy.headlines[status]}
       </h1>
       {copy.lines[status] ? (
         <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-muted md:mt-5 md:text-[15px]">{copy.lines[status]}</p>
       ) : null}
 
-      <dl className="mt-5 grid grid-cols-2 border-t border-line font-mono text-sm md:mt-10">
-        <div className="border-r border-line py-3 pr-4 md:py-4">
+      <dl className="mt-4 grid grid-cols-2 border-t border-line font-mono text-sm md:mt-10">
+        <div className="border-r border-line py-2 pr-4 md:py-4">
           <dt className="truncate text-[11px] uppercase tracking-[0.14em] text-muted">Your time{city ? ` · ${city}` : ""}</dt>
           <dd className="tabular mt-1 text-base text-fg md:mt-1.5 md:text-lg" suppressHydrationWarning>
             {now === null || !zone ? "--:--:--" : clock(zone, now)}
           </dd>
         </div>
-        <div className="py-3 pl-4 md:py-4">
+        <div className="py-2 pl-4 md:py-4">
           <dt className="text-[11px] uppercase tracking-[0.14em] text-muted">New York</dt>
           <dd className="tabular mt-1 text-base text-fg md:mt-1.5 md:text-lg" suppressHydrationWarning>
             {now === null ? "--:--:--" : clock("America/New_York", now)}
           </dd>
         </div>
-        <div className="col-span-2 border-t border-line py-3 text-[13px] text-muted md:py-4">
+        <div className="col-span-2 border-t border-line py-2 text-[13px] text-muted md:py-4">
           Wall Street {status === "open" ? "closes" : "opens"} in{" "}
           <span className="tabular text-fg" suppressHydrationWarning>{countdown}</span>
           {!state.inCalendar ? <span className="ml-2">(holiday calendar covers 2026–2027 only)</span> : null}

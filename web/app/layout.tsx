@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Instrument_Serif, JetBrains_Mono } from "next/font/google";
 import Link from "next/link";
 import { LogoMark } from "@/components/Lamp";
+import { NavLinks } from "@/components/NavLinks";
 import { SITE_NAME, SITE_URL } from "@/lib/meta";
 import "./globals.css";
 
@@ -31,9 +32,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <span className="font-serif text-2xl leading-none tracking-tight">Lightout</span>
             </Link>
             <nav className="flex gap-6 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
-              <Link href="/finding" className="transition-colors hover:text-lilac">Finding</Link>
-              <Link href="/method" className="transition-colors hover:text-lilac">Method</Link>
-              <Link href="/about" className="transition-colors hover:text-lilac">About</Link>
+              <NavLinks />
             </nav>
           </header>
 

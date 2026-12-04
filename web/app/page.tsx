@@ -15,8 +15,8 @@ export const metadata = pageMeta({
 function Intro() {
   return (
     <p className="max-w-2xl pb-1 text-[15px] leading-snug text-fg md:pb-0 md:text-[17px] md:leading-relaxed">
-      Some US stocks now trade on Solana 24/7, so you can buy or sell them even when Wall Street is shut. Lightout checks
-      if selling on Sunday costs you.
+      US stocks like Nvidia and Tesla now trade on Solana 24/7, so you can buy or sell them even when Wall Street is shut.
+      Lightout checks if selling on Sunday costs you.
     </p>
   );
 }
@@ -26,15 +26,18 @@ const STOCKS = ASSETS.filter((a) => a.type === "stock");
 export default function Home() {
   return (
     <>
-      <Suspense fallback={<TickerSkeleton />}>
-        <TickerLive />
-      </Suspense>
       <Intro />
       <Suspense fallback={<HeroSkeleton />}>
         <HeroLive />
       </Suspense>
       <FindingCard />
       <SundayCheck stocks={STOCKS.map((a) => a.symbol)} seller={SELLER} />
+      {/* the live price strip sits below the finding and the Sunday check, so a first visit starts with the question */}
+      <div className="mt-12 md:mt-16">
+        <Suspense fallback={<TickerSkeleton />}>
+          <TickerLive />
+        </Suspense>
+      </div>
       <Suspense fallback={<ListSkeleton />}>
         <AssetListLive />
       </Suspense>

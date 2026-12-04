@@ -196,6 +196,12 @@ body::after {
   [data-reveal="play"] :is(.rv-grow, .rv-grow-r) { animation: rv-grow 0.8s cubic-bezier(0.3, 0.7, 0.2, 1) var(--d, 0s) both; }
 }
 @keyframes rv-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---- Homepage question: the answer fades in after a tap (none with reduced motion) ---- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .answer-fade { animation: rv-fade 0.25s ease-out both; }
+}
 @keyframes rv-draw { from { clip-path: inset(-10px 100% -10px -10px); } to { clip-path: inset(-10px -10px -10px -10px); } }
 @keyframes rv-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
