@@ -16,7 +16,7 @@ I took CoinGecko's hourly token prices (`/coins/{id}/market_chart/range`) and co
 
 ## What the site shows
 
-The homepage shows whether Wall Street is open, each token's move since the last official close, and a Sunday check that turns the finding into dollars. Stock pages add their top Solana pools, Jupiter's price impact before fees and each stock's past weekends; [/finding](https://lightoutapp.vercel.app/finding) has the charts and [/method](https://lightoutapp.vercel.app/method) the rules. Each stock page also shows the token's Solana mint address, with links to Solana Explorer and to trade it on Jupiter.
+The homepage shows whether Wall Street is open, each token's move since the last official close, and a Sunday check that turns the finding into dollars. Stock pages add their top Solana pools, Jupiter's price impact before fees and each stock's past weekends; [/finding](https://lightoutapp.vercel.app/finding) has the charts and [/method](https://lightoutapp.vercel.app/method) the rules. Each stock page also shows the token's Solana mint address, with links to Solana Explorer and to sell it on Jupiter.
 
 ## Run it
 

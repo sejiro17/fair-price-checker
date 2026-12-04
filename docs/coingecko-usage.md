@@ -72,7 +72,7 @@ The homepage's Sunday check asks the server (`/api/sunday-cost`) for one stock a
 - **Mint addresses.** Every token is the xStocks token on Solana. Its mint address, from `/coins/list` with platforms, is shown on its stock page with a copy button.
 - **Pools.** The top pools for each token, from the on-chain endpoint above.
 - **Jupiter.** The live quotes above.
-- **Links.** "Trade on Jupiter" opens `https://jup.ag/swap?sell=<USDC mint>&buy=<token mint>`, and "View on Solana Explorer" opens `https://explorer.solana.com/address/<mint>`.
+- **Links.** "Sell on Jupiter" opens `https://jup.ag/swap?sell=<token mint>&buy=<USDC mint>`, and "View on Solana Explorer" opens `https://explorer.solana.com/address/<mint>`.
 
 ## Credits on the site
 
