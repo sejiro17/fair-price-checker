@@ -60,7 +60,8 @@ export function SundayCheck({ stocks, seller }: { stocks: string[]; seller: Sell
           ))}
         </div>
       </div>
-      <p aria-live="polite" className="mt-5 font-serif text-[1.7rem] leading-tight text-fg sm:text-3xl">
+      <p className="mt-5 font-mono text-[11px] text-muted">Past average</p>
+      <p aria-live="polite" className="mt-1 font-serif text-[1.7rem] leading-tight text-fg sm:text-3xl">
         About <span className="tabular">{dollars(amount * seller.estimate)}</span> less than Monday&rsquo;s price
       </p>
       <p className="tabular mt-1 font-mono text-[11px] text-muted">

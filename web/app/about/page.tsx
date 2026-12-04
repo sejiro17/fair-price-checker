@@ -44,11 +44,10 @@ export default function AboutPage() {
           </p>
         </Block>
 
-        <Block title="What it is not">
+        <Block title="How to use it">
           <p>
-            Lightout does not trade for you or hold your money. It checks the cost. If you want to trade, the stock pages
-            link to Jupiter, where the trade happens. It shows averages from past weekends, not predictions, and it is not
-            financial advice.
+            Lightout checks the cost and never touches your money. When you&rsquo;re ready to trade, the stock pages link to
+            Jupiter. The numbers are averages from past weekends, not predictions or financial advice.
           </p>
         </Block>
 

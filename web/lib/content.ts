@@ -36,12 +36,13 @@ export const WEEKEND_VOLUME = FINDINGS.weekend_volume as {
 const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 
 /**
- * Verified link formats. Explorer: route checked in the official explorer source. Jupiter swap page: opened by hand
- * on 2 Dec 2026 and confirmed to show USDC -> TSLAx (sell = USDC mint, buy = token mint).
+ * Link formats. Explorer: route checked in the official explorer source. Jupiter swap page: the format was opened by hand
+ * on 2 Dec 2026 and showed USDC -> TSLAx (sell = USDC mint, buy = token mint); the link now sells the token for USDC,
+ * so the two mints are swapped (sell = token mint, buy = USDC mint).
  */
 export const LINKS = {
   explorer: (mint: string) => `https://explorer.solana.com/address/${mint}`,
-  jupiterSwap: (mint: string) => `https://jup.ag/swap?sell=${USDC_MINT}&buy=${mint}`,
+  jupiterSwap: (mint: string) => `https://jup.ag/swap?sell=${mint}&buy=${USDC_MINT}`,
 };
 
 export const ATTRIBUTION = {
