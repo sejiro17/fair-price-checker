@@ -151,6 +151,7 @@ export default function MethodPage() {
             </li>
             <li>One period, {RESEARCH_PERIOD}, in which markets mostly rose. Results may differ in other conditions.</li>
             <li>Fees, spreads and the price impact of the trade itself are not included.</li>
+            <li>The research shows that weekend moves fade more than weeknight moves; it does not test why.</li>
           </ul>
         </Block>
       </div>

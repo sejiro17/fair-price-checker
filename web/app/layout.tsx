@@ -33,6 +33,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <nav className="flex gap-6 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">
               <Link href="/finding" className="transition-colors hover:text-lilac">Finding</Link>
               <Link href="/method" className="transition-colors hover:text-lilac">Method</Link>
+              <Link href="/about" className="transition-colors hover:text-lilac">About</Link>
             </nav>
           </header>
 

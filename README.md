@@ -4,6 +4,8 @@ Lightout shows what happens to tokenized US stocks on Solana while Wall Street i
 
 **The finding.** Across 14 tokenized stocks (Jul 2025 to Nov 2026), after a weekend drop of 1% or more, Sunday sellers got on average about 1.2% less than the price 30 minutes after Monday's open: **1.15%** of the Friday close (95% interval 0.49% to 1.76%), from 92 stock-weekends from 29 weekends.
 
+Built for the Long Tail hackathon (CoinGecko API x Superteam).
+
 <img src="docs/screenshots/finding-scatter-desktop.png" alt="Weekend move against Monday, one dot per stock-weekend, with the pre-registered fitted line" width="800">
 
 Live site: https://lightoutapp.vercel.app
@@ -28,7 +30,7 @@ cd web && npm install && npm run dev   # http://localhost:3000
 
 Add a `COINGECKO_API_KEY` with Pro API access; the Jupiter and Demo keys are optional. If the Pro API rejects the key, the site switches to the Demo key and keeps to at most 298 calls a day, refreshing prices every 10 minutes. The Sunday check reuses Jupiter quotes for up to 10 minutes and stops at 300 Jupiter calls a New York day, retries included. Developer notes: [web/README.md](web/README.md).
 
-The analysis needs Python 3.12 (`requirements.txt`). `scripts/data_check_nov2026.py` checks the frozen results in `results/` without API calls. A full rerun goes `tests/day1_data_check.py`, `select_stocks.py`, `pull_history.py`, `build_clean.py`, the analyses and checks, then `export_site_data.py`; it picks tokens by current volume, so it won't match the frozen numbers exactly.
+The analysis needs Python 3.12 (`requirements.txt`). `scripts/data_check_nov2026.py` checks the frozen results in `results/` without API calls. A full rerun runs `tests/day1_data_check.py`, `select_stocks.py`, `pull_history.py`, `build_clean.py`, the analyses and checks, then `export_site_data.py`; it picks tokens by current volume, so it won't match the frozen numbers exactly.
 
 ## Limits
 

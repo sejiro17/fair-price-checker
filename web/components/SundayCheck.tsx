@@ -72,7 +72,7 @@ export function SundayCheck({ stocks, seller }: { stocks: string[]; seller: Sell
         )}
       </p>
       <p className="mt-4 font-mono text-[10.5px] leading-relaxed text-muted">
-        Past average over {seller.n} stock-weekends with drops of {+(seller.threshold * 100).toFixed(2)}% or more, not a prediction.
+        Past average over {seller.n} stock-weekends with drops of {+(seller.threshold * 100).toFixed(2)}% or more, not a prediction. Lightout only checks the cost. Trade on Jupiter.
       </p>
     </section>
   );
